@@ -93,8 +93,8 @@ class InflablesAppTest extends TestCase
         Http::assertSent(function (ClientRequest $request): bool {
             $prompt = $request->data()['systemInstruction']['parts'][0]['text'];
 
-            return str_contains($request->url(), 'models/gemini-2.5-flash:generateContent')
-                && str_contains($request->url(), 'key=AIza-test-key')
+            return $request->url() === 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent'
+                && $request->hasHeader('x-goog-api-key', 'AIza-test-key')
                 && str_contains($prompt, 'Cliente de Prueba')
                 && str_contains($prompt, 'Titular de Prueba')
                 && str_contains($prompt, '123456789')
@@ -116,10 +116,8 @@ class InflablesAppTest extends TestCase
             ->assertStatus(502)
             ->assertJsonPath('reply', 'Error Gemini (403): La clave no tiene permisos.');
 
-        Http::assertSent(fn (ClientRequest $request): bool => str_starts_with(
-            $request->url(),
-            'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=AQ.test-gemini-key'
-        )
+        Http::assertSent(fn (ClientRequest $request): bool => $request->url() === 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent'
+                && $request->hasHeader('x-goog-api-key', 'AQ.test-gemini-key')
         );
     }
 
