@@ -15,7 +15,7 @@ class AsistenteController extends Controller
             'mensaje' => ['required', 'string', 'max:1000'],
         ]);
 
-        $apiKey = config('services.gemini.key');
+        $apiKey = trim((string) (config('services.gemini.key') ?: env('GEMINI_API_KEY')));
         if (! $apiKey) {
             return response()->json([
                 'reply' => 'Falta configurar GEMINI_API_KEY en el servidor.',
@@ -28,9 +28,15 @@ class AsistenteController extends Controller
             ."Si te piden redactar mensajes para clientes por WhatsApp, incluye los datos de transferencia si están disponibles.\n\n"
             ."DATOS ACTUALES DEL NEGOCIO:\n".$this->obtenerContextoNegocio();
 
+        $endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+        if (str_starts_with($apiKey, 'AQ.')) {
+            $endpoint = 'https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent';
+        } elseif (str_starts_with($apiKey, 'AIza')) {
+            $endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+        }
+
         $response = Http::timeout(20)->post(
-            'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?'
-                .http_build_query(['key' => $apiKey]),
+            "{$endpoint}?key={$apiKey}",
             [
                 'systemInstruction' => [
                     'parts' => [['text' => $instruccionSistema]],
@@ -50,7 +56,8 @@ class AsistenteController extends Controller
 
         if ($response->failed()) {
             return response()->json([
-                'reply' => 'No pude conectar con Gemini en este momento. Intenta de nuevo en unos segundos.',
+                'reply' => 'Error Gemini ('.$response->status().'): '
+                    .($response->json('error.message') ?? 'Sin detalle'),
             ], 502);
         }
 

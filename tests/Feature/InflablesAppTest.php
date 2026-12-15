@@ -57,7 +57,7 @@ class InflablesAppTest extends TestCase
 
     public function test_asistente_chat_sends_current_business_context_to_gemini(): void
     {
-        config()->set('services.gemini.key', 'test-gemini-key');
+        config()->set('services.gemini.key', ' AIza-test-key ');
 
         Configuracion::actual()->update([
             'banco_titular' => 'Titular de Prueba',
@@ -94,12 +94,33 @@ class InflablesAppTest extends TestCase
             $prompt = $request->data()['systemInstruction']['parts'][0]['text'];
 
             return str_contains($request->url(), 'models/gemini-2.5-flash:generateContent')
-                && str_contains($request->url(), 'key=test-gemini-key')
+                && str_contains($request->url(), 'key=AIza-test-key')
                 && str_contains($prompt, 'Cliente de Prueba')
                 && str_contains($prompt, 'Titular de Prueba')
                 && str_contains($prompt, '123456789')
                 && str_contains($prompt, 'inflable');
         });
+    }
+
+    public function test_asistente_chat_uses_vertex_for_aq_keys_and_returns_gemini_error_details(): void
+    {
+        config()->set('services.gemini.key', 'AQ.test-gemini-key');
+
+        Http::fake([
+            'https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent*' => Http::response([
+                'error' => ['message' => 'La clave no tiene permisos.'],
+            ], 403),
+        ]);
+
+        $this->postJson('/asistente/chat', ['mensaje' => 'Consulta de prueba'])
+            ->assertStatus(502)
+            ->assertJsonPath('reply', 'Error Gemini (403): La clave no tiene permisos.');
+
+        Http::assertSent(fn (ClientRequest $request): bool => str_starts_with(
+            $request->url(),
+            'https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=AQ.test-gemini-key'
+        )
+        );
     }
 
     public function test_crud_arriendo_gasto_metodos_y_reparto_dinamico(): void
