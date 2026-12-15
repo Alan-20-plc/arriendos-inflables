@@ -28,7 +28,7 @@ class AsistenteController extends Controller
             ."Si te piden redactar mensajes para clientes por WhatsApp, incluye los datos de transferencia si están disponibles.\n\n"
             ."DATOS ACTUALES DEL NEGOCIO:\n".$this->obtenerContextoNegocio();
 
-        $url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+        $url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
 
         $response = Http::withHeaders(['x-goog-api-key' => $apiKey])
             ->timeout(20)
