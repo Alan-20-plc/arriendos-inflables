@@ -69,6 +69,22 @@
             >
         </div>
 
+        <template x-if="juegosActivos().length > 0">
+            <div class="space-y-1">
+                <label class="block text-xs font-semibold text-[#111827]">Catálogo rápido (autocompletar precio)</label>
+                <select
+                    x-model="juegoSeleccionadoId"
+                    @change="seleccionarJuegoCatalogo(juegoSeleccionadoId)"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-rose-50/50 text-sm font-medium text-[#111827] focus:outline-none focus:ring-2 focus:ring-rose-500"
+                >
+                    <option value="">Seleccionar juego del catálogo...</option>
+                    <template x-for="j in juegosActivos()" :key="j.id">
+                        <option :value="j.id" x-text="j.nombre + ' — ' + formatoCLP(j.precio_base)"></option>
+                    </template>
+                </select>
+            </div>
+        </template>
+
         <div class="space-y-1">
             <label class="block text-xs font-semibold text-[#111827]">Equipo reservado</label>
             <select
@@ -189,7 +205,7 @@
     </form>
 
     <!-- FORMULARIO GASTO (CREAR / EDITAR) -->
-    <div x-show="modoRegistro === 'gasto'" class="space-y-4">
+    <div x-show="modoRegistro === 'gasto'" class="space-y-4 lg:grid lg:grid-cols-2 lg:gap-6 lg:space-y-0 lg:items-start">
         <form
             @submit.prevent="guardarGasto"
             class="bg-white rounded-2xl border border-rose-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 space-y-3.5"

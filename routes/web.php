@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ConfiguracionController;
 use App\Http\Controllers\DisponibilidadController;
 use App\Http\Controllers\GastoController;
+use App\Http\Controllers\JuegoController;
 use Illuminate\Support\Facades\Route;
 
 // Rutas de autenticación
@@ -30,6 +31,12 @@ Route::middleware('auth')->group(function () {
 
     Route::put('/configuracion', [ConfiguracionController::class, 'update'])->name('configuracion.update');
 
+    Route::post('/juegos', [JuegoController::class, 'store'])->name('juegos.store');
+    Route::put('/juegos/{juego}', [JuegoController::class, 'update'])->name('juegos.update');
+    Route::patch('/juegos/{juego}/toggle', [JuegoController::class, 'toggle'])->name('juegos.toggle');
+    Route::delete('/juegos/{juego}', [JuegoController::class, 'destroy'])->name('juegos.destroy');
+
+    Route::get('/arriendos/exportar-csv', [AppController::class, 'exportarCsv'])->name('arriendos.exportar-csv');
     Route::post('/arriendos', [ArriendoController::class, 'store'])->name('arriendos.store');
     Route::put('/arriendos/{arriendo}', [ArriendoController::class, 'update'])->name('arriendos.update');
     Route::post('/arriendos/{arriendo}/link-pago', [ArriendoController::class, 'generarLinkPago'])

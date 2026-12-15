@@ -1,4 +1,5 @@
-<section x-show="tab === 'ganancias'" x-transition.opacity.duration.150ms x-cloak class="space-y-4">
+<section x-show="tab === 'ganancias'" x-transition.opacity.duration.150ms x-cloak class="space-y-4 lg:grid lg:grid-cols-2 lg:gap-6 lg:space-y-0 lg:items-start">
+    <div class="space-y-4">
     <!-- Filtro Mes y Año -->
     <div class="bg-white rounded-2xl border border-rose-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 space-y-3">
         <h2 class="text-sm font-semibold text-[#111827]">Período de cálculo</h2>
@@ -86,7 +87,9 @@
             <p class="text-2xl font-bold text-[#059669] tabular-nums" x-text="formatoCLP(resumen.parte_papa)"></p>
         </div>
     </div>
+    </div>
 
+    <div class="space-y-4">
     <!-- Desglose por Método de Pago -->
     <div class="bg-white rounded-2xl border border-rose-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 space-y-2.5">
         <h3 class="text-xs font-semibold text-[#6B7280] uppercase tracking-wider">Ingresos por método de pago</h3>
@@ -140,5 +143,6 @@
             <p class="text-xs text-[#6B7280]">Saldos pendientes de eventos agendados.</p>
         </div>
         <p class="text-lg font-bold text-[#111827] tabular-nums shrink-0" x-text="formatoCLP(resumen.por_cobrar)"></p>
+    </div>
     </div>
 </section>

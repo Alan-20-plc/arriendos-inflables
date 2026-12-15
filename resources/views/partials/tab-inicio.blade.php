@@ -1,4 +1,6 @@
-<section x-show="tab === 'inicio'" x-transition.opacity.duration.150ms x-cloak class="space-y-4">
+<section x-show="tab === 'inicio'" x-transition.opacity.duration.150ms x-cloak class="space-y-4 lg:grid lg:grid-cols-12 lg:gap-6 lg:space-y-0 lg:items-start">
+    <!-- Columna Izquierda (Resumen del Período) -->
+    <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
     <!-- Resumen del Período -->
     <div class="bg-white rounded-2xl border border-rose-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 space-y-3">
         <div class="flex items-center justify-between">
@@ -59,9 +61,10 @@
             <span>Compartir calendario</span>
         </button>
     </div>
+    </div>
 
-    <!-- Lista de Arriendos -->
-    <div class="space-y-3">
+    <!-- Columna Derecha (Lista de Arriendos) -->
+    <div class="lg:col-span-7 space-y-3">
         <div class="flex items-center justify-between px-1">
             <h2 class="text-sm font-semibold text-[#111827]">Agenda de arriendos</h2>
             <span class="text-xs font-medium text-[#6B7280] tabular-nums" x-text="proximosArriendos.length + ' activos'"></span>

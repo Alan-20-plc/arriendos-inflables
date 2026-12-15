@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\Arriendo;
 use App\Models\Configuracion;
 use App\Models\Gasto;
+use App\Models\Juego;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AppController extends Controller
 {
@@ -28,6 +30,85 @@ class AppController extends Controller
         $anio = (int) $request->input('anio', now()->year);
 
         return response()->json($this->buildDashboardData($mes, $anio));
+    }
+
+    public function exportarCsv(Request $request): StreamedResponse
+    {
+        $mes = (string) $request->input('mes', (string) now()->month);
+        $anio = (int) $request->input('anio', now()->year);
+
+        if ($anio < 2020 || $anio > 2100) {
+            $anio = now()->year;
+        }
+
+        if ($mes === 'all') {
+            $inicio = Carbon::create($anio, 1, 1)->startOfDay();
+            $fin = Carbon::create($anio, 12, 31)->endOfDay();
+            $sufijo = "anio_{$anio}";
+        } else {
+            $mesNum = max(1, min(12, (int) $mes));
+            $inicio = Carbon::create($anio, $mesNum, 1)->startOfMonth();
+            $fin = Carbon::create($anio, $mesNum, 1)->endOfMonth();
+            $sufijo = sprintf('%04d_%02d', $anio, $mesNum);
+        }
+
+        $arriendos = Arriendo::query()
+            ->whereBetween('fecha_evento', [$inicio->toDateString(), $fin->toDateString()])
+            ->orderBy('fecha_evento')
+            ->orderBy('hora_inicio')
+            ->get();
+
+        $filename = "arriendos_{$sufijo}.csv";
+
+        return response()->streamDownload(function () use ($arriendos) {
+            $handle = fopen('php://output', 'w');
+            // BOM UTF-8 para compatibilidad directa con Excel en Windows/Mac
+            fwrite($handle, "\xEF\xBB\xBF");
+
+            fputcsv($handle, [
+                'ID',
+                'Fecha Evento',
+                'Hora',
+                'Cliente',
+                'Teléfono',
+                'Dirección',
+                'Equipo',
+                'Precio Total (CLP)',
+                'Abono 50%',
+                'Abono Pagado',
+                'Método Abono',
+                'Saldo 50%',
+                'Saldo Pagado',
+                'Método Saldo',
+                'Estado',
+                'Notas',
+            ], ';');
+
+            foreach ($arriendos as $a) {
+                fputcsv($handle, [
+                    $a->id,
+                    $a->fecha_evento?->format('d/m/Y'),
+                    $a->hora_inicio,
+                    $a->cliente_nombre,
+                    $a->cliente_telefono,
+                    $a->direccion,
+                    $a->equipo ?? 'pack',
+                    $a->precio_total,
+                    $a->monto_abono,
+                    $a->abono_pagado ? 'Sí' : 'No',
+                    $a->metodo_pago_abono ?? '',
+                    $a->monto_saldo,
+                    $a->saldo_pagado ? 'Sí' : 'No',
+                    $a->metodo_pago_saldo ?? '',
+                    $a->estado,
+                    $a->notas ?? '',
+                ], ';');
+            }
+
+            fclose($handle);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
     }
 
     private function buildDashboardData(string $mes, int $anio): array
@@ -160,6 +241,17 @@ class AppController extends Controller
                 'fecha' => $gasto->fecha?->format('Y-m-d'),
                 'descripcion' => $gasto->descripcion,
             ])->values(),
+            'juegos' => Juego::query()
+                ->orderByDesc('activo')
+                ->orderBy('nombre')
+                ->get()
+                ->map(fn (Juego $j) => [
+                    'id' => $j->id,
+                    'nombre' => $j->nombre,
+                    'tipo_equipo' => $j->tipo_equipo,
+                    'precio_base' => $j->precio_base,
+                    'activo' => $j->activo,
+                ])->values(),
         ];
     }
 

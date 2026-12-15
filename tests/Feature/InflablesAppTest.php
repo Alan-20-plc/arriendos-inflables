@@ -26,12 +26,50 @@ class InflablesAppTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Gestión de Arriendos');
-        $response->assertSee('Configuración');
+        $response->assertSee('Config.');
         $response->assertSee('Compartir calendario');
         $response->assertSee('id="ia-widget"', false);
-        $response->assertSee('fixed bottom-24 right-4 z-50', false);
+        $response->assertSee('fixed bottom-24 lg:bottom-6 right-4 lg:right-6 z-50', false);
         $response->assertDontSee('Simular pago recibido en vivo');
         $response->assertDontSee('Guía rápida en 3 pasos');
+    }
+
+    public function test_catalogo_juegos_crud_y_exportacion_csv(): void
+    {
+        $res = $this->postJson('/juegos', [
+            'nombre' => 'Castillo Princesa',
+            'tipo_equipo' => 'inflable',
+            'precio_base' => 55000,
+        ]);
+        $res->assertStatus(201);
+        $juegoId = $res->json('juego.id');
+
+        $this->putJson("/juegos/{$juegoId}", [
+            'nombre' => 'Castillo Princesa XL',
+            'tipo_equipo' => 'pack',
+            'precio_base' => 75000,
+        ])->assertStatus(200)
+          ->assertJsonPath('juego.precio_base', 75000);
+
+        $this->patchJson("/juegos/{$juegoId}/toggle")
+            ->assertStatus(200)
+            ->assertJsonPath('juego.activo', false);
+
+        $this->postJson('/arriendos', [
+            'cliente_nombre' => 'Cliente CSV',
+            'cliente_telefono' => '+56 9 1111 2222',
+            'fecha_evento' => '2026-12-28',
+            'hora_inicio' => '15:00',
+            'direccion' => 'Av. Providencia 1234',
+            'equipo' => 'pack',
+            'precio_total' => 75000,
+        ])->assertStatus(201);
+
+        $csv = $this->get('/arriendos/exportar-csv?mes=12&anio=2026');
+        $csv->assertStatus(200);
+        $csv->assertHeader('content-type', 'text/csv; charset=UTF-8');
+
+        $this->deleteJson("/juegos/{$juegoId}")->assertStatus(200);
     }
 
     public function test_configuracion_updates_banco_chile_and_dynamic_percentages(): void

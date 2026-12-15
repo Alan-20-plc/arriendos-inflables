@@ -3,7 +3,7 @@
 @section('content')
 <div
     x-data="arriendosApp(@js($initialData))"
-    class="max-w-md mx-auto min-h-screen bg-[#FAF7F8] relative flex flex-col border-x border-rose-100"
+    class="max-w-md lg:max-w-none mx-auto min-h-screen bg-[#FAF7F8] relative flex flex-col lg:flex-row border-x lg:border-x-0 border-rose-100"
 >
     <!-- Toast / Banner discreto de estado -->
     <div
@@ -39,74 +39,87 @@
         </div>
     </div>
 
-    <!-- Header sobrio -->
-    <header class="safe-top bg-white/95 backdrop-blur-md border-b border-rose-100 px-4 pb-3 sticky top-0 z-30">
-        <div class="flex items-center justify-between gap-2">
-            <div>
-                <h1 class="text-base font-bold text-[#111827] tracking-tight">Gestión de Arriendos</h1>
-                <p class="text-xs text-[#6B7280]" x-text="etiquetaPeriodo()"></p>
+    <!-- Columna Principal (Header + Contenido) -->
+    <div class="flex-1 flex flex-col min-w-0 lg:pl-64">
+        <!-- Header sobrio -->
+        <header class="safe-top bg-white/95 backdrop-blur-md border-b border-rose-100 px-4 lg:px-8 pb-3 lg:py-4 sticky top-0 z-30">
+            <div class="flex items-center justify-between gap-2 lg:max-w-6xl lg:mx-auto">
+                <div>
+                    <h1 class="text-base lg:text-lg font-bold text-[#111827] tracking-tight">Gestión de Arriendos</h1>
+                    <p class="text-xs text-[#6B7280]" x-text="etiquetaPeriodo()"></p>
+                </div>
+                <span class="hidden lg:inline-flex items-center px-3 py-1 rounded-xl bg-rose-50 border border-rose-100 text-xs font-semibold text-rose-700"
+                      x-text="etiquetaPeriodo()"></span>
             </div>
-            <button
-                type="button"
-                @click="tab = (tab === 'configuracion' ? 'inicio' : 'configuracion')"
-                class="px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition"
-                :class="tab === 'configuracion' ? 'bg-rose-600 text-white border-rose-600' : 'bg-[#FAF7F8] text-[#111827] border-rose-200 hover:bg-rose-50'"
-            >
-                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-                </svg>
-                <span>Configuración</span>
-            </button>
-        </div>
-    </header>
+        </header>
 
-    <!-- Contenido Principal -->
-    <main class="flex-1 px-4 pt-4 pb-28 space-y-4">
-        @include('partials.tab-inicio')
-        @include('partials.tab-registrar')
-        @include('partials.tab-ganancias')
-        @include('partials.tab-configuracion')
-    </main>
+        <!-- Contenido Principal -->
+        <main class="flex-1 px-4 pt-4 pb-28 lg:px-8 lg:py-6 lg:pb-12 lg:max-w-6xl lg:w-full lg:mx-auto space-y-4">
+            @include('partials.tab-inicio')
+            @include('partials.tab-registrar')
+            @include('partials.tab-ganancias')
+            @include('partials.tab-configuracion')
+        </main>
+    </div>
 
-    <!-- Barra de Navegación Inferior Fija -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-rose-100 z-40 safe-bottom px-2 pt-2">
-        <div class="grid grid-cols-3 gap-1">
-            <button
-                type="button"
-                @click="tab = 'inicio'"
-                class="min-h-[52px] px-2 py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 transition"
-                :class="tab === 'inicio' ? 'text-rose-600 bg-rose-50/70' : 'text-[#6B7280] hover:bg-[#FAF7F8]'"
-            >
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
-                </svg>
-                <span class="text-[11px] font-semibold leading-none">Agenda</span>
-            </button>
+    <!-- Barra de Navegación: Inferior fija en móvil / Lateral izquierda fija en PC (lg:) -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md lg:inset-y-0 lg:left-0 lg:translate-x-0 lg:w-64 lg:max-w-none bg-white/95 backdrop-blur-md border-t lg:border-t-0 lg:border-r border-rose-100 z-40 safe-bottom px-2 pt-2 lg:p-5 lg:flex lg:flex-col lg:justify-between">
+        <div>
+            <div class="hidden lg:block px-2 pb-5 mb-4 border-b border-rose-100">
+                <p class="text-sm font-bold text-[#111827]">Arriendos Inflables</p>
+                <p class="text-xs text-[#6B7280] mt-0.5">Panel de administración</p>
+            </div>
 
-            <button
-                type="button"
-                @click="tab = 'registrar'"
-                class="min-h-[52px] px-2 py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 transition"
-                :class="tab === 'registrar' ? 'text-rose-600 bg-rose-50/70' : 'text-[#6B7280] hover:bg-[#FAF7F8]'"
-            >
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                </svg>
-                <span class="text-[11px] font-semibold leading-none">Registrar</span>
-            </button>
+            <div class="grid grid-cols-4 gap-1 lg:flex lg:flex-col lg:gap-1.5">
+                <button
+                    type="button"
+                    @click="tab = 'inicio'"
+                    class="min-h-[52px] lg:min-h-0 px-2 lg:px-3.5 py-1.5 lg:py-2.5 rounded-xl flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 transition"
+                    :class="tab === 'inicio' ? 'text-rose-600 bg-rose-50/70' : 'text-[#6B7280] hover:bg-[#FAF7F8]'"
+                >
+                    <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+                    </svg>
+                    <span class="text-[11px] lg:text-sm font-semibold leading-none">Agenda</span>
+                </button>
 
-            <button
-                type="button"
-                @click="tab = 'ganancias'"
-                class="min-h-[52px] px-2 py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 transition"
-                :class="tab === 'ganancias' ? 'text-rose-600 bg-rose-50/70' : 'text-[#6B7280] hover:bg-[#FAF7F8]'"
-            >
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
-                </svg>
-                <span class="text-[11px] font-semibold leading-none">Ganancias</span>
-            </button>
+                <button
+                    type="button"
+                    @click="tab = 'registrar'"
+                    class="min-h-[52px] lg:min-h-0 px-2 lg:px-3.5 py-1.5 lg:py-2.5 rounded-xl flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 transition"
+                    :class="tab === 'registrar' ? 'text-rose-600 bg-rose-50/70' : 'text-[#6B7280] hover:bg-[#FAF7F8]'"
+                >
+                    <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    <span class="text-[11px] lg:text-sm font-semibold leading-none">Registrar</span>
+                </button>
+
+                <button
+                    type="button"
+                    @click="tab = 'ganancias'"
+                    class="min-h-[52px] lg:min-h-0 px-2 lg:px-3.5 py-1.5 lg:py-2.5 rounded-xl flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 transition"
+                    :class="tab === 'ganancias' ? 'text-rose-600 bg-rose-50/70' : 'text-[#6B7280] hover:bg-[#FAF7F8]'"
+                >
+                    <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
+                    </svg>
+                    <span class="text-[11px] lg:text-sm font-semibold leading-none">Ganancias</span>
+                </button>
+
+                <button
+                    type="button"
+                    @click="tab = 'configuracion'"
+                    class="min-h-[52px] lg:min-h-0 px-2 lg:px-3.5 py-1.5 lg:py-2.5 rounded-xl flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 transition"
+                    :class="tab === 'configuracion' ? 'text-rose-600 bg-rose-50/70' : 'text-[#6B7280] hover:bg-[#FAF7F8]'"
+                >
+                    <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                    </svg>
+                    <span class="text-[11px] lg:text-sm font-semibold leading-none">Config.</span>
+                </button>
+            </div>
         </div>
     </nav>
 </div>
@@ -119,7 +132,9 @@ document.addEventListener('alpine:init', () => {
         cargando: false,
         editandoArriendoId: null,
         editandoGastoId: null,
+        editandoJuegoId: null,
         confirmandoPagoId: null,
+        juegoSeleccionadoId: '',
 
         mercadopagoConfigurado: initialData.mercadopago_configurado,
         urlCalendarioPublico: initialData.url_calendario_publico,
@@ -128,6 +143,7 @@ document.addEventListener('alpine:init', () => {
         resumen: initialData.resumen,
         proximosArriendos: initialData.proximos_arriendos,
         gastosPeriodo: initialData.gastos_periodo,
+        juegos: initialData.juegos || [],
 
         notificacion: {
             visible: false,
@@ -168,6 +184,13 @@ document.addEventListener('alpine:init', () => {
             monto: '',
             fecha: new Date().toISOString().slice(0, 10),
             descripcion: '',
+        },
+
+        formJuego: {
+            nombre: '',
+            tipo_equipo: 'pack',
+            precio_base: '',
+            activo: true,
         },
 
         csrfToken() {
@@ -266,7 +289,30 @@ document.addEventListener('alpine:init', () => {
                 this.resumen = data.resumen;
                 this.proximosArriendos = data.proximos_arriendos;
                 this.gastosPeriodo = data.gastos_periodo;
+                this.juegos = data.juegos || [];
             }
+        },
+
+        juegosActivos() {
+            return (this.juegos || []).filter((j) => j.activo);
+        },
+
+        seleccionarJuegoCatalogo(juegoId) {
+            const juego = (this.juegos || []).find((j) => String(j.id) === String(juegoId));
+            if (!juego) return;
+            this.formArriendo.equipo = juego.tipo_equipo;
+            this.formArriendo.precio_total = juego.precio_base;
+            if (!this.formArriendo.notas) {
+                this.formArriendo.notas = juego.nombre;
+            }
+        },
+
+        urlExportarCsv() {
+            const params = new URLSearchParams({
+                mes: this.filtro.mes,
+                anio: this.filtro.anio,
+            });
+            return `/arriendos/exportar-csv?${params.toString()}`;
         },
 
         async compartirCalendario() {
@@ -555,10 +601,98 @@ document.addEventListener('alpine:init', () => {
                 const data = await res.json();
                 if (res.ok && data.ok) {
                     await this.cargarResumen();
-                    this.tab = 'inicio';
                     this.mostrarNotificacion('Configuración guardada', data.message);
                 } else {
                     this.mostrarNotificacion('Revisa los datos', data.message || 'No se pudo guardar la configuración.', 'error');
+                }
+            } finally {
+                this.cargando = false;
+            }
+        },
+
+        editarJuego(juego) {
+            this.editandoJuegoId = juego.id;
+            this.formJuego = {
+                nombre: juego.nombre,
+                tipo_equipo: juego.tipo_equipo,
+                precio_base: juego.precio_base,
+                activo: Boolean(juego.activo),
+            };
+        },
+
+        cancelarEdicionJuego() {
+            this.editandoJuegoId = null;
+            this.formJuego = {
+                nombre: '',
+                tipo_equipo: 'pack',
+                precio_base: '',
+                activo: true,
+            };
+        },
+
+        async guardarJuego() {
+            this.cargando = true;
+            try {
+                const esEdicion = Boolean(this.editandoJuegoId);
+                const url = esEdicion ? `/juegos/${this.editandoJuegoId}` : '/juegos';
+                const method = esEdicion ? 'PUT' : 'POST';
+
+                const res = await fetch(url, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': this.csrfToken(),
+                    },
+                    body: JSON.stringify(this.formJuego),
+                });
+                const data = await res.json();
+                if (res.ok && data.ok) {
+                    await this.cargarResumen();
+                    this.cancelarEdicionJuego();
+                    this.mostrarNotificacion(esEdicion ? 'Juego actualizado' : 'Juego agregado', data.message);
+                } else {
+                    this.mostrarNotificacion('Revisa los datos', data.message || 'No se pudo guardar el juego.', 'error');
+                }
+            } finally {
+                this.cargando = false;
+            }
+        },
+
+        async toggleJuego(juego) {
+            this.cargando = true;
+            try {
+                const res = await fetch(`/juegos/${juego.id}/toggle`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': this.csrfToken(),
+                    },
+                });
+                const data = await res.json();
+                if (res.ok && data.ok) {
+                    await this.cargarResumen();
+                    this.mostrarNotificacion('Catálogo actualizado', data.message);
+                }
+            } finally {
+                this.cargando = false;
+            }
+        },
+
+        async eliminarJuego(juego) {
+            if (!confirm(`¿Eliminar "${juego.nombre}" del catálogo?`)) return;
+            this.cargando = true;
+            try {
+                const res = await fetch(`/juegos/${juego.id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': this.csrfToken(),
+                    },
+                });
+                if (res.ok) {
+                    await this.cargarResumen();
+                    this.mostrarNotificacion('Juego eliminado', 'Se actualizó el catálogo.');
                 }
             } finally {
                 this.cargando = false;
@@ -568,7 +702,7 @@ document.addEventListener('alpine:init', () => {
 });
 </script>
 
-<div id="ia-widget" class="fixed bottom-24 right-4 z-50">
+<div id="ia-widget" class="fixed bottom-24 lg:bottom-6 right-4 lg:right-6 z-50">
     <section
         id="ia-box"
         aria-label="Asistente virtual"
