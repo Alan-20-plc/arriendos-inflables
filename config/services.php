@@ -39,4 +39,8 @@ return [
         'token' => env('MERCADOPAGO_ACCESS_TOKEN'),
     ],
 
+    'gemini' => [
+        'key' => env('GEMINI_API_KEY'),
+    ],
+
 ];

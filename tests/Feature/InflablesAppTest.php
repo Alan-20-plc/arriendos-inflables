@@ -57,74 +57,49 @@ class InflablesAppTest extends TestCase
 
     public function test_asistente_chat_sends_current_business_context_to_gemini(): void
     {
-        $apiKeyOriginal = getenv('GEMINI_API_KEY');
-        $apiKeyEnvOriginal = $_ENV['GEMINI_API_KEY'] ?? null;
-        $apiKeyServerOriginal = $_SERVER['GEMINI_API_KEY'] ?? null;
-        $apiKeyWasInEnv = array_key_exists('GEMINI_API_KEY', $_ENV);
-        $apiKeyWasInServer = array_key_exists('GEMINI_API_KEY', $_SERVER);
-        putenv('GEMINI_API_KEY=test-gemini-key');
-        $_ENV['GEMINI_API_KEY'] = 'test-gemini-key';
-        $_SERVER['GEMINI_API_KEY'] = 'test-gemini-key';
+        config()->set('services.gemini.key', 'test-gemini-key');
 
-        try {
-            Configuracion::actual()->update([
-                'banco_titular' => 'Titular de Prueba',
-                'banco_rut' => '11.111.111-1',
-                'banco_numero_cuenta' => '123456789',
-            ]);
+        Configuracion::actual()->update([
+            'banco_titular' => 'Titular de Prueba',
+            'banco_rut' => '11.111.111-1',
+            'banco_numero_cuenta' => '123456789',
+        ]);
 
-            Arriendo::create([
-                'cliente_nombre' => 'Cliente de Prueba',
-                'cliente_telefono' => '+56 9 1111 2222',
-                'fecha_evento' => '2026-12-28',
-                'hora_inicio' => '15:00',
-                'direccion' => 'Dirección de Prueba',
-                'equipo' => 'inflable',
-                'precio_total' => 50000,
-                'monto_abono' => 25000,
-                'monto_saldo' => 25000,
-                'estado' => 'reservado',
-            ]);
+        Arriendo::create([
+            'cliente_nombre' => 'Cliente de Prueba',
+            'cliente_telefono' => '+56 9 1111 2222',
+            'fecha_evento' => '2026-12-28',
+            'hora_inicio' => '15:00',
+            'direccion' => 'Dirección de Prueba',
+            'equipo' => 'inflable',
+            'precio_total' => 50000,
+            'monto_abono' => 25000,
+            'monto_saldo' => 25000,
+            'estado' => 'reservado',
+        ]);
 
-            Http::fake([
-                'generativelanguage.googleapis.com/*' => Http::response([
-                    'candidates' => [
-                        ['content' => ['parts' => [['text' => '¡Hola!']]]],
-                    ],
-                ], 200),
-            ]);
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [
+                    ['content' => ['parts' => [['text' => '¡Hola!']]]],
+                ],
+            ], 200),
+        ]);
 
-            $this->postJson('/asistente/chat', ['mensaje' => 'Ayúdame con una reserva'])
-                ->assertOk()
-                ->assertJsonPath('reply', '¡Hola!');
+        $this->postJson('/asistente/chat', ['mensaje' => 'Ayúdame con una reserva'])
+            ->assertOk()
+            ->assertJsonPath('reply', '¡Hola!');
 
-            Http::assertSent(function (ClientRequest $request): bool {
-                $prompt = $request->data()['systemInstruction']['parts'][0]['text'];
+        Http::assertSent(function (ClientRequest $request): bool {
+            $prompt = $request->data()['systemInstruction']['parts'][0]['text'];
 
-                return str_contains($request->url(), 'models/gemini-2.5-flash:generateContent')
-                    && str_contains($request->url(), 'key=test-gemini-key')
-                    && str_contains($prompt, 'Cliente de Prueba')
-                    && str_contains($prompt, 'Titular de Prueba')
-                    && str_contains($prompt, '123456789')
-                    && str_contains($prompt, 'inflable');
-            });
-        } finally {
-            if ($apiKeyOriginal === false) {
-                putenv('GEMINI_API_KEY');
-            } else {
-                putenv('GEMINI_API_KEY=' . $apiKeyOriginal);
-            }
-            if ($apiKeyWasInEnv) {
-                $_ENV['GEMINI_API_KEY'] = $apiKeyEnvOriginal;
-            } else {
-                unset($_ENV['GEMINI_API_KEY']);
-            }
-            if ($apiKeyWasInServer) {
-                $_SERVER['GEMINI_API_KEY'] = $apiKeyServerOriginal;
-            } else {
-                unset($_SERVER['GEMINI_API_KEY']);
-            }
-        }
+            return str_contains($request->url(), 'models/gemini-2.5-flash:generateContent')
+                && str_contains($request->url(), 'key=test-gemini-key')
+                && str_contains($prompt, 'Cliente de Prueba')
+                && str_contains($prompt, 'Titular de Prueba')
+                && str_contains($prompt, '123456789')
+                && str_contains($prompt, 'inflable');
+        });
     }
 
     public function test_crud_arriendo_gasto_metodos_y_reparto_dinamico(): void
@@ -161,8 +136,8 @@ class InflablesAppTest extends TestCase
             'precio_total' => 60000,
             'notas' => 'Pack completo',
         ])->assertStatus(200)
-          ->assertJsonPath('arriendo.equipo', 'pack')
-          ->assertJsonPath('arriendo.monto_abono', 30000);
+            ->assertJsonPath('arriendo.equipo', 'pack')
+            ->assertJsonPath('arriendo.monto_abono', 30000);
 
         $gastoRes = $this->postJson('/gastos', [
             'categoria' => 'bencina',
@@ -177,8 +152,8 @@ class InflablesAppTest extends TestCase
             'tipo' => 'saldo',
             'metodo' => 'efectivo',
         ])->assertStatus(200)
-          ->assertJsonPath('arriendo.estado', 'pagado')
-          ->assertJsonPath('arriendo.metodo_pago_saldo', 'efectivo');
+            ->assertJsonPath('arriendo.estado', 'pagado')
+            ->assertJsonPath('arriendo.metodo_pago_saldo', 'efectivo');
 
         $resumen = $this->getJson('/resumen?mes=12&anio=2026');
         $resumen->assertStatus(200);
@@ -280,7 +255,7 @@ class InflablesAppTest extends TestCase
             'type' => 'payment',
             'data' => ['id' => '999888777'],
         ])->assertStatus(200)
-          ->assertJsonPath('estado', 'reservado');
+            ->assertJsonPath('estado', 'reservado');
 
         $arriendo->refresh();
         $this->assertTrue($arriendo->abono_pagado);
