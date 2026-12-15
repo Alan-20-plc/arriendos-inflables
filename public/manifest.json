@@ -1,0 +1,26 @@
+{
+  "name": "InflablesApp · Gestión de Arriendos",
+  "short_name": "InflablesApp",
+  "description": "Control de arriendos de juegos inflables, abonos 50%, gastos de bencina y reparto 50/50 en Chile.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF9FB",
+  "theme_color": "#E11D48",
+  "lang": "es-CL",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

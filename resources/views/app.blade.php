@@ -1,0 +1,570 @@
+@extends('layouts.app')
+
+@section('content')
+<div
+    x-data="arriendosApp(@js($initialData))"
+    class="max-w-md mx-auto min-h-screen bg-[#FAF7F8] relative flex flex-col border-x border-rose-100"
+>
+    <!-- Toast / Banner discreto de estado -->
+    <div
+        x-show="notificacion.visible"
+        x-transition:enter="transition ease-out duration-200"
+        x-transition:enter-start="-translate-y-4 opacity-0"
+        x-transition:enter-end="translate-y-0 opacity-100"
+        x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="translate-y-0 opacity-100"
+        x-transition:leave-end="-translate-y-4 opacity-0"
+        x-cloak
+        @click="notificacion.visible = false"
+        class="fixed top-3 left-1/2 -translate-x-1/2 w-[92%] max-w-md z-50 cursor-pointer"
+    >
+        <div class="bg-white/95 backdrop-blur-md border border-rose-200 shadow-lg rounded-2xl p-3.5 flex items-start gap-3">
+            <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
+                 :class="notificacion.tipo === 'error' ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-[#059669]'">
+                <template x-if="notificacion.tipo === 'error'">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+                    </svg>
+                </template>
+                <template x-if="notificacion.tipo !== 'error'">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                    </svg>
+                </template>
+            </div>
+            <div class="min-w-0 flex-1">
+                <p class="text-xs font-bold text-[#111827]" x-text="notificacion.titulo"></p>
+                <p class="text-xs text-[#6B7280] leading-snug mt-0.5" x-text="notificacion.mensaje"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header sobrio -->
+    <header class="safe-top bg-white/95 backdrop-blur-md border-b border-rose-100 px-4 pb-3 sticky top-0 z-30">
+        <div class="flex items-center justify-between gap-2">
+            <div>
+                <h1 class="text-base font-bold text-[#111827] tracking-tight">Gestión de Arriendos</h1>
+                <p class="text-xs text-[#6B7280]" x-text="etiquetaPeriodo()"></p>
+            </div>
+            <button
+                type="button"
+                @click="tab = (tab === 'configuracion' ? 'inicio' : 'configuracion')"
+                class="px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition"
+                :class="tab === 'configuracion' ? 'bg-rose-600 text-white border-rose-600' : 'bg-[#FAF7F8] text-[#111827] border-rose-200 hover:bg-rose-50'"
+            >
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                </svg>
+                <span>Configuración</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1 px-4 pt-4 pb-28 space-y-4">
+        @include('partials.tab-inicio')
+        @include('partials.tab-registrar')
+        @include('partials.tab-ganancias')
+        @include('partials.tab-configuracion')
+    </main>
+
+    <!-- Barra de Navegación Inferior Fija -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-rose-100 z-40 safe-bottom px-2 pt-2">
+        <div class="grid grid-cols-3 gap-1">
+            <button
+                type="button"
+                @click="tab = 'inicio'"
+                class="min-h-[52px] px-2 py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 transition"
+                :class="tab === 'inicio' ? 'text-rose-600 bg-rose-50/70' : 'text-[#6B7280] hover:bg-[#FAF7F8]'"
+            >
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+                </svg>
+                <span class="text-[11px] font-semibold leading-none">Agenda</span>
+            </button>
+
+            <button
+                type="button"
+                @click="tab = 'registrar'"
+                class="min-h-[52px] px-2 py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 transition"
+                :class="tab === 'registrar' ? 'text-rose-600 bg-rose-50/70' : 'text-[#6B7280] hover:bg-[#FAF7F8]'"
+            >
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+                <span class="text-[11px] font-semibold leading-none">Registrar</span>
+            </button>
+
+            <button
+                type="button"
+                @click="tab = 'ganancias'"
+                class="min-h-[52px] px-2 py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 transition"
+                :class="tab === 'ganancias' ? 'text-rose-600 bg-rose-50/70' : 'text-[#6B7280] hover:bg-[#FAF7F8]'"
+            >
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
+                </svg>
+                <span class="text-[11px] font-semibold leading-none">Ganancias</span>
+            </button>
+        </div>
+    </nav>
+</div>
+
+<script>
+document.addEventListener('alpine:init', () => {
+    Alpine.data('arriendosApp', (initialData) => ({
+        tab: 'inicio',
+        modoRegistro: 'arriendo',
+        cargando: false,
+        editandoArriendoId: null,
+        editandoGastoId: null,
+        confirmandoPagoId: null,
+
+        mercadopagoConfigurado: initialData.mercadopago_configurado,
+        urlCalendarioPublico: initialData.url_calendario_publico,
+        configuracion: initialData.configuracion,
+        filtro: initialData.filtro,
+        resumen: initialData.resumen,
+        proximosArriendos: initialData.proximos_arriendos,
+        gastosPeriodo: initialData.gastos_periodo,
+
+        notificacion: {
+            visible: false,
+            titulo: '',
+            mensaje: '',
+            tipo: 'ok',
+            timer: null,
+        },
+
+        formConfig: {
+            banco_nombre: initialData.configuracion.banco_nombre || 'Banco de Chile',
+            banco_titular: initialData.configuracion.banco_titular || '',
+            banco_rut: initialData.configuracion.banco_rut || '',
+            banco_tipo_cuenta: initialData.configuracion.banco_tipo_cuenta || 'Cuenta Corriente',
+            banco_numero_cuenta: initialData.configuracion.banco_numero_cuenta || '',
+            banco_correo: initialData.configuracion.banco_correo || '',
+            banco_link_cobro: initialData.configuracion.banco_link_cobro || '',
+            porcentaje_ella: initialData.configuracion.porcentaje_ella ?? 50,
+            inversion_inicial: initialData.configuracion.inversion_inicial ?? 1800000,
+            whatsapp_contacto: initialData.configuracion.whatsapp_contacto || '',
+        },
+
+        formArriendo: {
+            cliente_nombre: '',
+            cliente_telefono: '',
+            fecha_evento: new Date().toISOString().slice(0, 10),
+            hora_inicio: '15:00',
+            direccion: '',
+            equipo: 'pack',
+            precio_total: 50000,
+            abono_pagado: false,
+            metodo_pago_abono: 'bancochile',
+            notas: '',
+        },
+
+        formGasto: {
+            categoria: 'bencina',
+            monto: '',
+            fecha: new Date().toISOString().slice(0, 10),
+            descripcion: '',
+        },
+
+        csrfToken() {
+            return document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        },
+
+        formatoCLP(valor) {
+            const num = Math.round(Number(valor) || 0);
+            const signo = num < 0 ? '-' : '';
+            const abs = Math.abs(num).toLocaleString('es-CL');
+            return `${signo}$${abs}`;
+        },
+
+        formatoFecha(fechaStr) {
+            if (!fechaStr) return '';
+            const [y, m, d] = fechaStr.split('-');
+            return `${d}/${m}/${y}`;
+        },
+
+        etiquetaPeriodo() {
+            const meses = [
+                'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+                'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+            ];
+            if (this.filtro.mes === 'all') {
+                return `Año ${this.filtro.anio}`;
+            }
+            const idx = parseInt(this.filtro.mes, 10) - 1;
+            return `${meses[idx] || ''} ${this.filtro.anio}`;
+        },
+
+        etiquetaEstado(estado) {
+            if (estado === 'pagado') return 'Pagado 100%';
+            if (estado === 'reservado') return 'Reservado (50%)';
+            return 'Pendiente abono';
+        },
+
+        etiquetaEquipo(equipo) {
+            if (equipo === 'inflable') return 'Solo Juego Inflable';
+            if (equipo === 'trampolin') return 'Solo Trampolín';
+            return 'Pack Completo (Inflable + Trampolín)';
+        },
+
+        etiquetaMetodo(metodo) {
+            if (metodo === 'bancochile' || metodo === 'transferencia') return 'Banco de Chile';
+            if (metodo === 'mercadopago') return 'Mercado Pago';
+            if (metodo === 'efectivo') return 'Efectivo';
+            return 'Pagado';
+        },
+
+        abonoCalculado() {
+            const total = Number(this.formArriendo.precio_total) || 0;
+            return Math.round(total / 2);
+        },
+
+        saldoCalculado() {
+            const total = Number(this.formArriendo.precio_total) || 0;
+            return total - this.abonoCalculado();
+        },
+
+        irARegistrar(modo, categoriaGasto = 'bencina') {
+            this.modoRegistro = modo;
+            if (modo === 'gasto') {
+                this.formGasto.categoria = categoriaGasto;
+            }
+            this.tab = 'registrar';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+
+        mostrarNotificacion(titulo, mensaje, tipo = 'ok') {
+            if (this.notificacion.timer) {
+                clearTimeout(this.notificacion.timer);
+            }
+            this.notificacion.titulo = titulo;
+            this.notificacion.mensaje = mensaje;
+            this.notificacion.tipo = tipo;
+            this.notificacion.visible = true;
+
+            this.notificacion.timer = setTimeout(() => {
+                this.notificacion.visible = false;
+            }, 5000);
+        },
+
+        async cargarResumen() {
+            const params = new URLSearchParams({
+                mes: this.filtro.mes,
+                anio: this.filtro.anio,
+            });
+            const res = await fetch(`/resumen?${params.toString()}`, {
+                headers: { 'Accept': 'application/json' }
+            });
+            if (res.ok) {
+                const data = await res.json();
+                this.mercadopagoConfigurado = data.mercadopago_configurado;
+                this.configuracion = data.configuracion;
+                this.resumen = data.resumen;
+                this.proximosArriendos = data.proximos_arriendos;
+                this.gastosPeriodo = data.gastos_periodo;
+            }
+        },
+
+        async compartirCalendario() {
+            const url = this.urlCalendarioPublico || `${window.location.origin}/disponibilidad`;
+            try {
+                await navigator.clipboard.writeText(url);
+                this.mostrarNotificacion(
+                    'Link del calendario copiado para enviar por WhatsApp',
+                    url
+                );
+            } catch (e) {
+                prompt('Copia el link público de disponibilidad:', url);
+            }
+        },
+
+        async copiarDatosBancoChile(arriendo, tipo) {
+            const cfg = this.configuracion || {};
+            if (!cfg.banco_titular || !cfg.banco_numero_cuenta) {
+                this.mostrarNotificacion(
+                    'Faltan datos bancarios',
+                    'Completa los datos de Banco de Chile en Configuración antes de copiarlos.',
+                    'error'
+                );
+                this.tab = 'configuracion';
+                return;
+            }
+
+            const monto = tipo === 'abono' ? arriendo.monto_abono : arriendo.monto_saldo;
+            const concepto = tipo === 'abono' ? 'abono del 50% para reservar' : 'saldo final del 50%';
+            let texto = `Hola ${arriendo.cliente_nombre}, te comparto los datos para transferir el ${concepto} de tu arriendo (${this.formatoFecha(arriendo.fecha_evento)} a las ${arriendo.hora_inicio} hrs):\n\n`;
+            texto += `Monto a transferir: ${this.formatoCLP(monto)}\n`;
+            texto += `Banco: ${cfg.banco_nombre || 'Banco de Chile'}\n`;
+            texto += `Tipo de cuenta: ${cfg.banco_tipo_cuenta || 'Cuenta Corriente'}\n`;
+            texto += `N° de cuenta: ${cfg.banco_numero_cuenta}\n`;
+            texto += `Titular: ${cfg.banco_titular}\n`;
+            if (cfg.banco_rut) texto += `RUT: ${cfg.banco_rut}\n`;
+            if (cfg.banco_correo) texto += `Correo: ${cfg.banco_correo}\n`;
+            if (cfg.banco_link_cobro) texto += `\nLink directo de pago: ${cfg.banco_link_cobro}\n`;
+
+            try {
+                await navigator.clipboard.writeText(texto);
+                this.mostrarNotificacion('Datos de Banco de Chile copiados', `Monto: ${this.formatoCLP(monto)}.`);
+            } catch (e) {
+                prompt('Copia los datos bancarios:', texto);
+            }
+        },
+
+        async generarYCopiarLink(arriendo, tipo) {
+            this.cargando = true;
+            try {
+                const res = await fetch(`/arriendos/${arriendo.id}/link-pago`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': this.csrfToken(),
+                    },
+                    body: JSON.stringify({ tipo }),
+                });
+                const data = await res.json();
+
+                if (!res.ok || !data.ok) {
+                    this.mostrarNotificacion(
+                        'No se pudo generar el link',
+                        data.message || 'Verifica la configuración de Mercado Pago en .env.',
+                        'error'
+                    );
+                    return;
+                }
+
+                await this.cargarResumen();
+
+                const monto = tipo === 'abono' ? arriendo.monto_abono : arriendo.monto_saldo;
+                const concepto = tipo === 'abono' ? 'abono del 50% para reservar' : 'saldo final del 50%';
+                const texto = `Hola ${arriendo.cliente_nombre}, te envío el link de pago de Mercado Pago por el ${concepto} de tu arriendo (${this.formatoFecha(arriendo.fecha_evento)} a las ${arriendo.hora_inicio} hrs).\nMonto: ${this.formatoCLP(monto)}\nLink: ${data.init_point}`;
+
+                try {
+                    await navigator.clipboard.writeText(texto);
+                    this.mostrarNotificacion(
+                        'Link de Mercado Pago copiado',
+                        `Listo para enviar por WhatsApp (${this.formatoCLP(monto)}).`
+                    );
+                } catch (e) {
+                    prompt('Copia el mensaje con el link de pago:', texto);
+                }
+            } finally {
+                this.cargando = false;
+            }
+        },
+
+        async confirmarPago(arriendo, tipo, metodo) {
+            this.cargando = true;
+            try {
+                const res = await fetch(`/arriendos/${arriendo.id}/confirmar-pago`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': this.csrfToken(),
+                    },
+                    body: JSON.stringify({ tipo, metodo }),
+                });
+                const data = await res.json();
+                if (res.ok && data.ok) {
+                    this.confirmandoPagoId = null;
+                    await this.cargarResumen();
+                    this.mostrarNotificacion('Pago registrado', data.message);
+                } else {
+                    this.mostrarNotificacion('Error', data.message || 'No se pudo registrar el pago.', 'error');
+                }
+            } finally {
+                this.cargando = false;
+            }
+        },
+
+        editarArriendo(arriendo) {
+            this.editandoArriendoId = arriendo.id;
+            this.formArriendo = {
+                cliente_nombre: arriendo.cliente_nombre,
+                cliente_telefono: arriendo.cliente_telefono,
+                fecha_evento: arriendo.fecha_evento,
+                hora_inicio: arriendo.hora_inicio,
+                direccion: arriendo.direccion,
+                equipo: arriendo.equipo || 'pack',
+                precio_total: arriendo.precio_total,
+                abono_pagado: arriendo.abono_pagado,
+                metodo_pago_abono: arriendo.metodo_pago_abono || 'bancochile',
+                notas: arriendo.notas || '',
+            };
+            this.modoRegistro = 'arriendo';
+            this.tab = 'registrar';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+
+        cancelarEdicionArriendo() {
+            this.editandoArriendoId = null;
+            this.formArriendo = {
+                cliente_nombre: '',
+                cliente_telefono: '',
+                fecha_evento: new Date().toISOString().slice(0, 10),
+                hora_inicio: '15:00',
+                direccion: '',
+                equipo: 'pack',
+                precio_total: 50000,
+                abono_pagado: false,
+                metodo_pago_abono: 'bancochile',
+                notas: '',
+            };
+        },
+
+        async guardarArriendo() {
+            this.cargando = true;
+            try {
+                const esEdicion = Boolean(this.editandoArriendoId);
+                const url = esEdicion ? `/arriendos/${this.editandoArriendoId}` : '/arriendos';
+                const method = esEdicion ? 'PUT' : 'POST';
+
+                const res = await fetch(url, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': this.csrfToken(),
+                    },
+                    body: JSON.stringify(this.formArriendo),
+                });
+                const data = await res.json();
+
+                if (res.ok && data.ok) {
+                    await this.cargarResumen();
+                    this.cancelarEdicionArriendo();
+                    this.tab = 'inicio';
+                    this.mostrarNotificacion(esEdicion ? 'Arriendo actualizado' : 'Arriendo guardado', data.message);
+                } else {
+                    this.mostrarNotificacion('Revisa los datos', data.message || 'Completa todos los campos requeridos.', 'error');
+                }
+            } finally {
+                this.cargando = false;
+            }
+        },
+
+        async eliminarArriendo(arriendo) {
+            if (!confirm(`¿Eliminar el arriendo de ${arriendo.cliente_nombre}?`)) return;
+            this.cargando = true;
+            try {
+                const res = await fetch(`/arriendos/${arriendo.id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': this.csrfToken(),
+                    },
+                });
+                if (res.ok) {
+                    await this.cargarResumen();
+                    this.mostrarNotificacion('Arriendo eliminado', `Se eliminó el registro de ${arriendo.cliente_nombre}.`);
+                }
+            } finally {
+                this.cargando = false;
+            }
+        },
+
+        editarGasto(gasto) {
+            this.editandoGastoId = gasto.id;
+            this.formGasto = {
+                categoria: gasto.categoria,
+                monto: gasto.monto,
+                fecha: gasto.fecha,
+                descripcion: gasto.descripcion || '',
+            };
+            this.modoRegistro = 'gasto';
+            this.tab = 'registrar';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+
+        cancelarEdicionGasto() {
+            this.editandoGastoId = null;
+            this.formGasto = {
+                categoria: 'bencina',
+                monto: '',
+                fecha: new Date().toISOString().slice(0, 10),
+                descripcion: '',
+            };
+        },
+
+        async guardarGasto() {
+            this.cargando = true;
+            try {
+                const esEdicion = Boolean(this.editandoGastoId);
+                const url = esEdicion ? `/gastos/${this.editandoGastoId}` : '/gastos';
+                const method = esEdicion ? 'PUT' : 'POST';
+
+                const res = await fetch(url, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': this.csrfToken(),
+                    },
+                    body: JSON.stringify(this.formGasto),
+                });
+                const data = await res.json();
+                if (res.ok && data.ok) {
+                    await this.cargarResumen();
+                    this.cancelarEdicionGasto();
+                    this.mostrarNotificacion(esEdicion ? 'Gasto actualizado' : 'Gasto registrado', data.message);
+                } else {
+                    this.mostrarNotificacion('Revisa los datos', data.message || 'Completa los campos del gasto.', 'error');
+                }
+            } finally {
+                this.cargando = false;
+            }
+        },
+
+        async eliminarGasto(gasto) {
+            if (!confirm('¿Eliminar este gasto?')) return;
+            this.cargando = true;
+            try {
+                const res = await fetch(`/gastos/${gasto.id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': this.csrfToken(),
+                    },
+                });
+                if (res.ok) {
+                    await this.cargarResumen();
+                    this.mostrarNotificacion('Gasto eliminado', 'Se actualizó el balance.');
+                }
+            } finally {
+                this.cargando = false;
+            }
+        },
+
+        async guardarConfiguracion() {
+            this.cargando = true;
+            try {
+                const res = await fetch('/configuracion', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': this.csrfToken(),
+                    },
+                    body: JSON.stringify(this.formConfig),
+                });
+                const data = await res.json();
+                if (res.ok && data.ok) {
+                    await this.cargarResumen();
+                    this.tab = 'inicio';
+                    this.mostrarNotificacion('Configuración guardada', data.message);
+                } else {
+                    this.mostrarNotificacion('Revisa los datos', data.message || 'No se pudo guardar la configuración.', 'error');
+                }
+            } finally {
+                this.cargando = false;
+            }
+        },
+    }));
+});
+</script>
+@endsection
