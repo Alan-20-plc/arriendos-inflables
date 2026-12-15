@@ -2,194 +2,92 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Arriendo;
-use App\Models\Configuracion;
-use App\Models\Gasto;
-use Carbon\Carbon;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 
-class AppController extends Controller
+class AsistenteController extends Controller
 {
-    public function index(Request $request): View
+    public function chat(Request $request)
     {
-        $mes = $request->input('mes', (string) now()->month);
-        $anio = (int) $request->input('anio', now()->year);
-
-        return view('app', [
-            'initialData' => $this->buildDashboardData($mes, $anio),
+        $request->validate([
+            'mensaje' => 'required|string|max:1000',
         ]);
-    }
 
-    public function resumen(Request $request): JsonResponse
-    {
-        $mes = (string) $request->input('mes', (string) now()->month);
-        $anio = (int) $request->input('anio', now()->year);
-
-        return response()->json($this->buildDashboardData($mes, $anio));
-    }
-
-    private function buildDashboardData(string $mes, int $anio): array
-    {
-        if ($anio < 2020 || $anio > 2100) {
-            $anio = now()->year;
+        $apiKey = env('GEMINI_API_KEY');
+        if (!$apiKey) {
+            return response()->json(['reply' => 'Falta configurar GEMINI_API_KEY en el servidor.'], 500);
         }
 
-        if ($mes === 'all') {
-            $inicio = Carbon::create($anio, 1, 1)->startOfDay();
-            $fin = Carbon::create($anio, 12, 31)->endOfDay();
-        } else {
-            $mesNum = max(1, min(12, (int) $mes));
-            $mes = (string) $mesNum;
-            $inicio = Carbon::create($anio, $mesNum, 1)->startOfMonth();
-            $fin = Carbon::create($anio, $mesNum, 1)->endOfMonth();
-        }
+        $contexto = $this->obtenerContextoNegocio();
 
-        $inicioStr = $inicio->toDateString();
-        $finStr = $fin->toDateString();
+        $instruccionSistema = "Eres el asistente virtual de 'Arriendos Inflables', un negocio de arriendo de juegos inflables en Chile administrado por Dayan. "
+            . "Responde siempre en español chileno, de forma breve, clara y práctica para leer desde un iPhone. "
+            . "Si te piden redactar mensajes para clientes por WhatsApp, incluye los datos de transferencia si están disponibles.\n\n"
+            . "DATOS ACTUALES DEL NEGOCIO:\n" . $contexto;
 
-        $config = Configuracion::actual();
-
-        $arriendosPeriodo = Arriendo::query()
-            ->whereBetween('fecha_evento', [$inicioStr, $finStr])
-            ->orderBy('fecha_evento')
-            ->orderBy('hora_inicio')
-            ->get();
-
-        $gastosPeriodo = Gasto::query()
-            ->whereBetween('fecha', [$inicioStr, $finStr])
-            ->orderByDesc('fecha')
-            ->orderByDesc('id')
-            ->get();
-
-        $hoyStr = now()->toDateString();
-        $proximosArriendos = Arriendo::query()
-            ->where(function ($q) use ($hoyStr) {
-                $q->where('fecha_evento', '>=', $hoyStr)
-                    ->orWhere('estado', '!=', 'pagado');
-            })
-            ->orderBy('fecha_evento')
-            ->orderBy('hora_inicio')
-            ->get();
-
-        $dineroRecibido = 0;
-        $porCobrar = 0;
-        $desgloseMetodos = [
-            'bancochile' => 0,
-            'mercadopago' => 0,
-            'efectivo' => 0,
-        ];
-
-        foreach ($arriendosPeriodo as $arriendo) {
-            $dineroRecibido += $arriendo->dinero_recibido;
-            $porCobrar += $arriendo->por_cobrar;
-
-            if ($arriendo->abono_pagado) {
-                $m = $arriendo->metodo_pago_abono === 'transferencia' ? 'bancochile' : ($arriendo->metodo_pago_abono ?? 'bancochile');
-                if (isset($desgloseMetodos[$m])) {
-                    $desgloseMetodos[$m] += $arriendo->monto_abono;
-                }
-            }
-            if ($arriendo->saldo_pagado) {
-                $m = $arriendo->metodo_pago_saldo === 'transferencia' ? 'bancochile' : ($arriendo->metodo_pago_saldo ?? 'bancochile');
-                if (isset($desgloseMetodos[$m])) {
-                    $desgloseMetodos[$m] += $arriendo->monto_saldo;
-                }
-            }
-        }
-
-        $totalGastos = (int) $gastosPeriodo->sum('monto');
-        $gastosBencina = (int) $gastosPeriodo->where('categoria', 'bencina')->sum('monto');
-        $gastosOperacion = $totalGastos - $gastosBencina;
-
-        $gananciaLimpia = $dineroRecibido - $totalGastos;
-        $parteMia = (int) round($gananciaLimpia * ($config->porcentaje_ella / 100));
-        $partePapa = $gananciaLimpia - $parteMia;
-
-        // Acumulado histórico para meta de recuperación de inversión
-        $recibidoHistorico = 0;
-        foreach (Arriendo::query()->where(function ($q) {
-            $q->where('abono_pagado', true)->orWhere('saldo_pagado', true);
-        })->get() as $a) {
-            $recibidoHistorico += $a->dinero_recibido;
-        }
-        $gastosHistorico = (int) Gasto::query()->sum('monto');
-        $gananciaHistorica = $recibidoHistorico - $gastosHistorico;
-        $recuperadoElla = max(0, (int) round($gananciaHistorica * ($config->porcentaje_ella / 100)));
-        $metaInversion = (int) $config->inversion_inicial;
-        $faltanteInversion = max(0, $metaInversion - $recuperadoElla);
-        $progresoInversion = $metaInversion > 0
-            ? min(100, round(($recuperadoElla / $metaInversion) * 100, 1))
-            : 100;
-
-        return [
-            'mercadopago_configurado' => !empty(config('services.mercadopago.token')),
-            'url_calendario_publico' => url('/disponibilidad'),
-            'configuracion' => $config,
-            'filtro' => [
-                'mes' => $mes,
-                'anio' => $anio,
-            ],
-            'resumen' => [
-                'dinero_recibido' => $dineroRecibido,
-                'por_cobrar' => $porCobrar,
-                'total_gastos' => $totalGastos,
-                'gastos_bencina' => $gastosBencina,
-                'gastos_operacion' => $gastosOperacion,
-                'ganancia_limpia' => $gananciaLimpia,
-                'parte_mia' => $parteMia,
-                'parte_papa' => $partePapa,
-                'porcentaje_ella' => $config->porcentaje_ella,
-                'porcentaje_papa' => $config->porcentaje_papa,
-                'cantidad_arriendos' => $arriendosPeriodo->count(),
-                'desglose_metodos' => $desgloseMetodos,
-                'inversion' => [
-                    'meta' => $metaInversion,
-                    'recuperado' => $recuperadoElla,
-                    'faltante' => $faltanteInversion,
-                    'progreso' => $progresoInversion,
+        $response = Http::timeout(20)->post(
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={$apiKey}",
+            [
+                'systemInstruction' => [
+                    'parts' => [['text' => $instruccionSistema]]
                 ],
-            ],
-            'proximos_arriendos' => $proximosArriendos->map(fn (Arriendo $a) => $this->formatArriendo($a))->values(),
-            'arriendos_periodo' => $arriendosPeriodo->map(fn (Arriendo $a) => $this->formatArriendo($a))->values(),
-            'gastos_periodo' => $gastosPeriodo->map(fn (Gasto $g) => [
-                'id' => $g->id,
-                'categoria' => $g->categoria,
-                'monto' => $g->monto,
-                'fecha' => $g->fecha?->format('Y-m-d'),
-                'descripcion' => $g->descripcion,
-            ])->values(),
-        ];
+                'contents' => [
+                    [
+                        'role' => 'user',
+                        'parts' => [['text' => $request->input('mensaje')]]
+                    ]
+                ],
+                'generationConfig' => [
+                    'temperature' => 0.5,
+                    'maxOutputTokens' => 600,
+                ]
+            ]
+        );
+
+        if ($response->failed()) {
+            return response()->json([
+                'reply' => 'No pude conectar con Gemini en este momento. Intenta de nuevo en unos segundos.'
+            ], 502);
+        }
+
+        $texto = $response->json('candidates.0.content.parts.0.text')
+            ?? 'No recibí una respuesta válida del asistente.';
+
+        return response()->json(['reply' => $texto]);
     }
 
-    private function formatArriendo(Arriendo $a): array
+    private function obtenerContextoNegocio(): string
     {
-        return [
-            'id' => $a->id,
-            'cliente_nombre' => $a->cliente_nombre,
-            'cliente_telefono' => $a->cliente_telefono,
-            'fecha_evento' => $a->fecha_evento?->format('Y-m-d'),
-            'hora_inicio' => $a->hora_inicio,
-            'direccion' => $a->direccion,
-            'equipo' => $a->equipo ?? 'pack',
-            'precio_total' => $a->precio_total,
-            'monto_abono' => $a->monto_abono,
-            'monto_saldo' => $a->monto_saldo,
-            'abono_pagado' => $a->abono_pagado,
-            'saldo_pagado' => $a->saldo_pagado,
-            'metodo_pago_abono' => $a->metodo_pago_abono,
-            'metodo_pago_saldo' => $a->metodo_pago_saldo,
-            'mp_preference_abono_id' => $a->mp_preference_abono_id,
-            'mp_preference_saldo_id' => $a->mp_preference_saldo_id,
-            'mp_init_point_abono' => $a->mp_init_point_abono,
-            'mp_init_point_saldo' => $a->mp_init_point_saldo,
-            'mp_payment_abono_id' => $a->mp_payment_abono_id,
-            'mp_payment_saldo_id' => $a->mp_payment_saldo_id,
-            'estado' => $a->estado,
-            'notas' => $a->notas,
-            'dinero_recibido' => $a->dinero_recibido,
-            'por_cobrar' => $a->por_cobrar,
-        ];
+        $lineas = ["Fecha actual: " . now()->format('d/m/Y H:i')];
+
+        foreach (['inflables', 'juegos', 'productos'] as $tabla) {
+            if (Schema::hasTable($tabla)) {
+                $items = DB::table($tabla)->limit(30)->get();
+                $lineas[] = "Inventario ({$tabla}): " . $items->toJson(JSON_UNESCAPED_UNICODE);
+                break;
+            }
+        }
+
+        foreach (['arriendos', 'reservas'] as $tabla) {
+            if (Schema::hasTable($tabla)) {
+                $arriendos = DB::table($tabla)->orderByDesc('id')->limit(30)->get();
+                $lineas[] = "Últimos arriendos ({$tabla}): " . $arriendos->toJson(JSON_UNESCAPED_UNICODE);
+                break;
+            }
+        }
+
+        foreach (['configuraciones', 'settings', 'empresa'] as $tabla) {
+            if (Schema::hasTable($tabla)) {
+                $config = DB::table($tabla)->first();
+                if ($config) {
+                    $lineas[] = "Datos del negocio y transferencia: " . json_encode($config, JSON_UNESCAPED_UNICODE);
+                }
+                break;
+            }
+        }
+
+        return implode("\n", $lineas);
     }
 }
