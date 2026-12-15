@@ -143,15 +143,24 @@
             >
         </div>
 
-        <!-- Cálculo 50% Abono / 50% Saldo -->
-        <div class="bg-[#FAF7F8] border border-rose-100 rounded-xl p-3 grid grid-cols-2 gap-2.5">
-            <div>
-                <p class="text-[11px] font-medium text-[#6B7280]">Abono 50% (Reserva)</p>
-                <p class="text-base font-bold text-[#111827] tabular-nums" x-text="formatoCLP(abonoCalculado())"></p>
+        <!-- Monto de reserva editable y saldo automático -->
+        <div class="bg-[#FAF7F8] border border-rose-100 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+            <div class="space-y-1">
+                <label class="block text-[11px] font-semibold text-[#111827]">Monto de reserva / abono (CLP)</label>
+                <input
+                    type="number"
+                    min="0"
+                    step="500"
+                    :max="formArriendo.precio_total || null"
+                    x-model.number="formArriendo.monto_abono"
+                    required
+                    placeholder="10000"
+                    class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-white text-sm font-bold text-[#111827] tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500"
+                >
             </div>
-            <div>
-                <p class="text-[11px] font-medium text-[#6B7280]">Saldo 50% (Evento)</p>
-                <p class="text-base font-bold text-[#111827] tabular-nums" x-text="formatoCLP(saldoCalculado())"></p>
+            <div class="bg-white rounded-xl border border-rose-100 px-3 py-2">
+                <p class="text-[11px] font-medium text-[#6B7280]">Saldo a cobrar en el evento</p>
+                <p class="text-base font-bold text-[#111827] tabular-nums mt-0.5" x-text="formatoCLP(saldoCalculado())"></p>
             </div>
         </div>
 
@@ -159,7 +168,7 @@
             <div class="space-y-2">
                 <label class="flex items-center gap-2.5 bg-[#FAF7F8] border border-rose-100 rounded-xl p-3 cursor-pointer">
                     <input type="checkbox" x-model="formArriendo.abono_pagado" class="w-4 h-4 accent-rose-600 rounded">
-                    <span class="text-xs font-semibold text-[#111827]">El abono del 50% ya fue pagado</span>
+                    <span class="text-xs font-semibold text-[#111827]">Reserva ya pagada</span>
                 </label>
 
                 <div x-show="formArriendo.abono_pagado" class="grid grid-cols-3 gap-1.5">

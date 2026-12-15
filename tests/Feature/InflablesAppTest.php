@@ -175,12 +175,15 @@ class InflablesAppTest extends TestCase
             'direccion' => 'Av. Providencia 1234',
             'equipo' => 'inflable',
             'precio_total' => 50000,
+            'monto_abono' => 10000,
             'abono_pagado' => true,
             'metodo_pago_abono' => 'bancochile',
             'notas' => 'Castillo',
         ]);
 
-        $create->assertStatus(201);
+        $create->assertStatus(201)
+            ->assertJsonPath('arriendo.monto_abono', 10000)
+            ->assertJsonPath('arriendo.monto_saldo', 40000);
         $arriendoId = $create->json('arriendo.id');
 
         $this->putJson("/arriendos/{$arriendoId}", [
@@ -191,10 +194,12 @@ class InflablesAppTest extends TestCase
             'direccion' => 'Av. Providencia 1234',
             'equipo' => 'pack',
             'precio_total' => 60000,
+            'monto_abono' => 20000,
             'notas' => 'Pack completo',
         ])->assertStatus(200)
             ->assertJsonPath('arriendo.equipo', 'pack')
-            ->assertJsonPath('arriendo.monto_abono', 30000);
+            ->assertJsonPath('arriendo.monto_abono', 20000)
+            ->assertJsonPath('arriendo.monto_saldo', 40000);
 
         $gastoRes = $this->postJson('/gastos', [
             'categoria' => 'bencina',
@@ -214,14 +219,14 @@ class InflablesAppTest extends TestCase
 
         $resumen = $this->getJson('/resumen?mes=12&anio=2026');
         $resumen->assertStatus(200);
-        // 30000 (bancochile) + 30000 (efectivo) = 60000 - 10000 = 50000 => 60% = 30000 / 40% = 20000
+        // 20000 (bancochile) + 40000 (efectivo) = 60000 - 10000 = 50000 => 60% = 30000 / 40% = 20000
         $resumen->assertJsonPath('resumen.dinero_recibido', 60000);
         $resumen->assertJsonPath('resumen.total_gastos', 10000);
         $resumen->assertJsonPath('resumen.ganancia_limpia', 50000);
         $resumen->assertJsonPath('resumen.parte_mia', 30000);
         $resumen->assertJsonPath('resumen.parte_papa', 20000);
-        $resumen->assertJsonPath('resumen.desglose_metodos.bancochile', 30000);
-        $resumen->assertJsonPath('resumen.desglose_metodos.efectivo', 30000);
+        $resumen->assertJsonPath('resumen.desglose_metodos.bancochile', 20000);
+        $resumen->assertJsonPath('resumen.desglose_metodos.efectivo', 40000);
         $resumen->assertJsonPath('resumen.desglose_metodos.mercadopago', 0);
         $resumen->assertJsonPath('resumen.inversion.recuperado', 30000);
         $resumen->assertJsonPath('resumen.inversion.faltante', 1770000);

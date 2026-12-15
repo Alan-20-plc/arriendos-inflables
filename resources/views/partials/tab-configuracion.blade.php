@@ -205,6 +205,12 @@
                 </div>
 
                 <div class="space-y-1">
+                    <label class="block text-xs font-semibold text-[#111827]">Monto de reserva por defecto (CLP)</label>
+                    <input type="number" min="0" step="1000" x-model.number="formConfig.monto_reserva_defecto" required
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-[#FAF7F8] text-sm font-bold text-[#111827] tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500">
+                </div>
+
+                <div class="space-y-1">
                     <label class="block text-xs font-semibold text-[#111827]">WhatsApp de contacto para clientes</label>
                     <input type="tel" x-model="formConfig.whatsapp_contacto" placeholder="+56 9 1234 5678"
                         class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-[#FAF7F8] text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-rose-500">

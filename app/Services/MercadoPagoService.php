@@ -45,8 +45,8 @@ class MercadoPagoService
 
         $monto = $tipo === 'abono' ? $arriendo->monto_abono : $arriendo->monto_saldo;
         $titulo = $tipo === 'abono'
-            ? "Abono 50% Arriendo Juego Inflable - {$arriendo->cliente_nombre}"
-            : "Saldo 50% Arriendo Juego Inflable - {$arriendo->cliente_nombre}";
+            ? "Reserva Arriendo Juego Inflable - {$arriendo->cliente_nombre}"
+            : "Saldo Arriendo Juego Inflable - {$arriendo->cliente_nombre}";
 
         $response = Http::withToken($token)
             ->acceptJson()

@@ -19,6 +19,7 @@ class Configuracion extends Model
         'porcentaje_ella',
         'porcentaje_papa',
         'inversion_inicial',
+        'monto_reserva_defecto',
         'whatsapp_contacto',
     ];
 
@@ -26,6 +27,7 @@ class Configuracion extends Model
         'porcentaje_ella' => 'integer',
         'porcentaje_papa' => 'integer',
         'inversion_inicial' => 'integer',
+        'monto_reserva_defecto' => 'integer',
     ];
 
     /**
@@ -39,6 +41,7 @@ class Configuracion extends Model
             'porcentaje_ella' => 50,
             'porcentaje_papa' => 50,
             'inversion_inicial' => 1800000,
+            'monto_reserva_defecto' => 10000,
         ]);
     }
 }

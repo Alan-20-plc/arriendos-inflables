@@ -20,6 +20,7 @@ class ConfiguracionController extends Controller
             'banco_link_cobro' => ['nullable', 'url', 'max:500'],
             'porcentaje_ella' => ['required', 'integer', 'min:0', 'max:100'],
             'inversion_inicial' => ['required', 'integer', 'min:0'],
+            'monto_reserva_defecto' => ['sometimes', 'integer', 'min:0'],
             'whatsapp_contacto' => ['nullable', 'string', 'max:30'],
         ]);
 
@@ -38,6 +39,9 @@ class ConfiguracionController extends Controller
             'porcentaje_ella' => $porcentajeElla,
             'porcentaje_papa' => $porcentajePapa,
             'inversion_inicial' => (int) $validated['inversion_inicial'],
+            'monto_reserva_defecto' => array_key_exists('monto_reserva_defecto', $validated)
+                ? (int) $validated['monto_reserva_defecto']
+                : ($config->monto_reserva_defecto ?? 10000),
             'whatsapp_contacto' => $validated['whatsapp_contacto'] ?? null,
         ]);
 

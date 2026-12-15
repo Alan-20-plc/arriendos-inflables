@@ -46,7 +46,7 @@ class Arriendo extends Model
      */
     public function recalcularEstado(): void
     {
-        if ($this->abono_pagado && $this->saldo_pagado) {
+        if ($this->abono_pagado && ($this->saldo_pagado || $this->monto_saldo <= 0)) {
             $this->estado = 'pagado';
         } elseif ($this->abono_pagado) {
             $this->estado = 'reservado';

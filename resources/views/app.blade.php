@@ -163,6 +163,7 @@ document.addEventListener('alpine:init', () => {
             banco_link_cobro: initialData.configuracion.banco_link_cobro || '',
             porcentaje_ella: initialData.configuracion.porcentaje_ella ?? 50,
             inversion_inicial: initialData.configuracion.inversion_inicial ?? 1800000,
+            monto_reserva_defecto: initialData.configuracion.monto_reserva_defecto ?? 10000,
             whatsapp_contacto: initialData.configuracion.whatsapp_contacto || '',
         },
 
@@ -174,6 +175,7 @@ document.addEventListener('alpine:init', () => {
             direccion: '',
             equipo: 'pack',
             precio_total: 50000,
+            monto_abono: initialData.configuracion.monto_reserva_defecto ?? 10000,
             abono_pagado: false,
             metodo_pago_abono: 'bancochile',
             notas: '',
@@ -224,8 +226,8 @@ document.addEventListener('alpine:init', () => {
 
         etiquetaEstado(estado) {
             if (estado === 'pagado') return 'Pagado 100%';
-            if (estado === 'reservado') return 'Reservado (50%)';
-            return 'Pendiente abono';
+            if (estado === 'reservado') return 'Reserva pagada';
+            return 'Pendiente reserva';
         },
 
         etiquetaEquipo(equipo) {
@@ -241,14 +243,10 @@ document.addEventListener('alpine:init', () => {
             return 'Pagado';
         },
 
-        abonoCalculado() {
-            const total = Number(this.formArriendo.precio_total) || 0;
-            return Math.round(total / 2);
-        },
-
         saldoCalculado() {
             const total = Number(this.formArriendo.precio_total) || 0;
-            return total - this.abonoCalculado();
+            const reserva = Math.max(0, Number(this.formArriendo.monto_abono) || 0);
+            return Math.max(0, total - reserva);
         },
 
         irARegistrar(modo, categoriaGasto = 'bencina') {
@@ -341,9 +339,12 @@ document.addEventListener('alpine:init', () => {
             }
 
             const monto = tipo === 'abono' ? arriendo.monto_abono : arriendo.monto_saldo;
-            const concepto = tipo === 'abono' ? 'abono del 50% para reservar' : 'saldo final del 50%';
-            let texto = `Hola ${arriendo.cliente_nombre}, te comparto los datos para transferir el ${concepto} de tu arriendo (${this.formatoFecha(arriendo.fecha_evento)} a las ${arriendo.hora_inicio} hrs):\n\n`;
+            const concepto = tipo === 'abono' ? 'la reserva / abono' : 'el saldo restante del evento';
+            let texto = `Hola ${arriendo.cliente_nombre}, te comparto los datos para transferir ${concepto} de tu arriendo (${this.formatoFecha(arriendo.fecha_evento)} a las ${arriendo.hora_inicio} hrs):\n\n`;
             texto += `Monto a transferir: ${this.formatoCLP(monto)}\n`;
+            if (tipo === 'abono' && arriendo.monto_saldo > 0) {
+                texto += `Saldo restante el día del evento: ${this.formatoCLP(arriendo.monto_saldo)}\n`;
+            }
             texto += `Banco: ${cfg.banco_nombre || 'Banco de Chile'}\n`;
             texto += `Tipo de cuenta: ${cfg.banco_tipo_cuenta || 'Cuenta Corriente'}\n`;
             texto += `N° de cuenta: ${cfg.banco_numero_cuenta}\n`;
@@ -386,8 +387,8 @@ document.addEventListener('alpine:init', () => {
                 await this.cargarResumen();
 
                 const monto = tipo === 'abono' ? arriendo.monto_abono : arriendo.monto_saldo;
-                const concepto = tipo === 'abono' ? 'abono del 50% para reservar' : 'saldo final del 50%';
-                const texto = `Hola ${arriendo.cliente_nombre}, te envío el link de pago de Mercado Pago por el ${concepto} de tu arriendo (${this.formatoFecha(arriendo.fecha_evento)} a las ${arriendo.hora_inicio} hrs).\nMonto: ${this.formatoCLP(monto)}\nLink: ${data.init_point}`;
+                const concepto = tipo === 'abono' ? 'la reserva / abono' : 'el saldo restante del evento';
+                const texto = `Hola ${arriendo.cliente_nombre}, te envío el link de pago de Mercado Pago por ${concepto} de tu arriendo (${this.formatoFecha(arriendo.fecha_evento)} a las ${arriendo.hora_inicio} hrs).\nMonto: ${this.formatoCLP(monto)}\nLink: ${data.init_point}`;
 
                 try {
                     await navigator.clipboard.writeText(texto);
@@ -438,6 +439,7 @@ document.addEventListener('alpine:init', () => {
                 direccion: arriendo.direccion,
                 equipo: arriendo.equipo || 'pack',
                 precio_total: arriendo.precio_total,
+                monto_abono: arriendo.monto_abono,
                 abono_pagado: arriendo.abono_pagado,
                 metodo_pago_abono: arriendo.metodo_pago_abono || 'bancochile',
                 notas: arriendo.notas || '',
@@ -457,6 +459,7 @@ document.addEventListener('alpine:init', () => {
                 direccion: '',
                 equipo: 'pack',
                 precio_total: 50000,
+                monto_abono: this.configuracion?.monto_reserva_defecto ?? 10000,
                 abono_pagado: false,
                 metodo_pago_abono: 'bancochile',
                 notas: '',

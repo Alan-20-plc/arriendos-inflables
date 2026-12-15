@@ -25,7 +25,8 @@ class AsistenteController extends Controller
         $instruccionSistema = "Eres el asistente virtual de 'Arriendos Inflables', un negocio de arriendo de juegos inflables en Chile administrado por Dayan. "
             .'Responde siempre en español chileno, de forma breve, clara y práctica para leer desde un iPhone. '
             .'Usa los datos actuales del negocio para responder preguntas sobre juegos, arriendos y reservas. '
-            ."Si te piden redactar mensajes para clientes por WhatsApp, incluye los datos de transferencia si están disponibles.\n\n"
+            .'Cada arriendo tiene un monto específico de reserva/abono (monto_abono) y un saldo restante a pagar el día del evento (monto_saldo); menciona siempre esos montos exactos sin asumir un 50%. '
+            ."Si te piden redactar mensajes para clientes por WhatsApp, incluye el monto de reserva específico, el saldo restante del evento y los datos de transferencia si están disponibles.\n\n"
             ."DATOS ACTUALES DEL NEGOCIO:\n".$this->obtenerContextoNegocio();
 
         $url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';

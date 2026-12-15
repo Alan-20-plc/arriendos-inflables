@@ -134,7 +134,7 @@
                     </template>
                 </div>
 
-                <!-- Desglose Total / Abono 50% / Saldo 50% -->
+                <!-- Desglose Total / Reserva / Saldo evento -->
                 <div class="grid grid-cols-3 gap-2 text-center">
                     <div class="bg-[#FAF7F8] rounded-xl p-2.5 border border-rose-100">
                         <p class="text-[11px] font-medium text-[#6B7280]">Total</p>
@@ -142,7 +142,7 @@
                     </div>
                     <div class="rounded-xl p-2.5 border"
                          :class="item.abono_pagado ? 'bg-emerald-50/70 border-emerald-200' : 'bg-[#FAF7F8] border-rose-100'">
-                        <p class="text-[11px] font-medium text-[#6B7280]">Abono 50%</p>
+                        <p class="text-[11px] font-medium text-[#6B7280]">Reserva</p>
                         <p class="text-xs font-bold tabular-nums mt-0.5"
                            :class="item.abono_pagado ? 'text-[#059669]' : 'text-[#111827]'"
                            x-text="formatoCLP(item.monto_abono)"></p>
@@ -152,7 +152,7 @@
                     </div>
                     <div class="rounded-xl p-2.5 border"
                          :class="item.saldo_pagado ? 'bg-emerald-50/70 border-emerald-200' : 'bg-[#FAF7F8] border-rose-100'">
-                        <p class="text-[11px] font-medium text-[#6B7280]">Saldo 50%</p>
+                        <p class="text-[11px] font-medium text-[#6B7280]">Saldo evento</p>
                         <p class="text-xs font-bold tabular-nums mt-0.5"
                            :class="item.saldo_pagado ? 'text-[#059669]' : 'text-[#111827]'"
                            x-text="formatoCLP(item.monto_saldo)"></p>
@@ -174,7 +174,7 @@
                                 <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184" />
                                 </svg>
-                                <span x-text="!item.abono_pagado ? 'Copiar datos Banco de Chile · Abono (' + formatoCLP(item.monto_abono) + ')' : 'Copiar datos Banco de Chile · Saldo (' + formatoCLP(item.monto_saldo) + ')'"></span>
+                                <span x-text="!item.abono_pagado ? 'Copiar datos Banco de Chile · Reserva (' + formatoCLP(item.monto_abono) + ')' : 'Copiar datos Banco de Chile · Saldo (' + formatoCLP(item.monto_saldo) + ')'"></span>
                             </button>
 
                             <button
@@ -200,7 +200,7 @@
                                 <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                                 </svg>
-                                <span x-text="!item.abono_pagado ? 'Confirmar pago de abono' : 'Confirmar pago de saldo'"></span>
+                                <span x-text="!item.abono_pagado ? 'Confirmar pago de reserva' : 'Confirmar pago de saldo'"></span>
                             </button>
                         </template>
 
