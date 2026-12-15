@@ -46,7 +46,10 @@ class AsistenteController extends Controller
                     ],
                     'generationConfig' => [
                         'temperature' => 0.5,
-                        'maxOutputTokens' => 600,
+                        'maxOutputTokens' => 2048,
+                        'thinkingConfig' => [
+                            'thinkingBudget' => 0,
+                        ],
                     ],
                 ]
             );
@@ -71,51 +74,44 @@ class AsistenteController extends Controller
     private function obtenerContextoNegocio(): string
     {
         $lineas = ['Fecha actual: '.now()->format('d/m/Y H:i')];
-        $tablasInventarioEncontradas = false;
 
-        foreach (['inflables', 'juegos', 'productos'] as $tabla) {
-            if (! Schema::hasTable($tabla)) {
-                continue;
-            }
-
-            $items = DB::table($tabla)->limit(30)->get();
-            $lineas[] = "Inventario ({$tabla}): ".$items->toJson(JSON_UNESCAPED_UNICODE);
-            $tablasInventarioEncontradas = true;
+        if (Schema::hasTable('juegos')) {
+            $juegos = DB::table('juegos')->orderByDesc('activo')->orderBy('nombre')->get();
+            $lineas[] = 'Catálogo de juegos/inflables: '.$juegos->toJson(JSON_UNESCAPED_UNICODE);
         }
 
-        $tablaArriendos = null;
-        foreach (['arriendos', 'reservas'] as $tabla) {
-            if (Schema::hasTable($tabla)) {
-                $tablaArriendos = $tabla;
-                break;
-            }
+        if (Schema::hasTable('arriendos')) {
+            $hoy = now()->toDateString();
+            $proximos = DB::table('arriendos')
+                ->where('fecha_evento', '>=', $hoy)
+                ->orderBy('fecha_evento')
+                ->orderBy('hora_inicio')
+                ->limit(30)
+                ->get();
+            $lineas[] = 'Arriendos próximos: '.$proximos->toJson(JSON_UNESCAPED_UNICODE);
+
+            $recientes = DB::table('arriendos')
+                ->orderByDesc('fecha_evento')
+                ->limit(20)
+                ->get();
+            $lineas[] = 'Arriendos recientes: '.$recientes->toJson(JSON_UNESCAPED_UNICODE);
         }
 
-        if ($tablaArriendos !== null) {
-            $arriendos = DB::table($tablaArriendos)->orderByDesc('id')->limit(30)->get();
-            $lineas[] = "Últimos arriendos ({$tablaArriendos}): "
-                .$arriendos->toJson(JSON_UNESCAPED_UNICODE);
-
-            if (! $tablasInventarioEncontradas && $tablaArriendos === 'arriendos') {
-                $equipos = $arriendos->pluck('equipo')->filter()->unique()->values();
-                if ($equipos->isNotEmpty()) {
-                    $lineas[] = 'Tipos de juego registrados en los arriendos: '
-                        .$equipos->toJson(JSON_UNESCAPED_UNICODE);
-                }
-            }
+        if (Schema::hasTable('gastos')) {
+            $gastos = DB::table('gastos')
+                ->orderByDesc('fecha')
+                ->orderByDesc('id')
+                ->limit(30)
+                ->get();
+            $lineas[] = 'Gastos recientes: '.$gastos->toJson(JSON_UNESCAPED_UNICODE);
         }
 
-        foreach (['configuracions', 'configuracion', 'configuraciones', 'settings', 'empresa'] as $tabla) {
-            if (! Schema::hasTable($tabla)) {
-                continue;
-            }
-
-            $configuracion = DB::table($tabla)->first();
+        if (Schema::hasTable('configuracions')) {
+            $configuracion = DB::table('configuracions')->first();
             if ($configuracion) {
-                $lineas[] = 'Datos del negocio y transferencia: '
+                $lineas[] = 'Datos bancarios, reparto y configuración: '
                     .json_encode($configuracion, JSON_UNESCAPED_UNICODE);
             }
-            break;
         }
 
         return implode("\n", $lineas);

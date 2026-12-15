@@ -703,23 +703,102 @@ document.addEventListener('alpine:init', () => {
 </script>
 
 <div id="ia-widget" class="fixed bottom-24 lg:bottom-6 right-4 lg:right-6 z-50">
+    <!-- Barra compacta minimizada -->
+    <div
+        id="ia-minimized-bar"
+        class="hidden mb-2 flex items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-white px-3.5 py-2.5 shadow-lg"
+    >
+        <div class="flex items-center gap-2">
+            <span class="h-2 w-2 rounded-full bg-rose-600"></span>
+            <span class="text-xs font-semibold text-[#111827]">Asistente IA</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+            <button
+                type="button"
+                id="ia-restore"
+                class="rounded-lg bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-100"
+            >
+                Restaurar
+            </button>
+            <button
+                type="button"
+                id="ia-min-close"
+                aria-label="Cerrar asistente"
+                class="rounded-lg px-1.5 py-1 text-sm leading-none text-[#6B7280] hover:bg-rose-50 hover:text-[#111827]"
+            >
+                &times;
+            </button>
+        </div>
+    </div>
+
     <section
         id="ia-box"
         aria-label="Asistente virtual"
-        class="hidden mb-3 w-[calc(100vw-2rem)] max-w-sm overflow-hidden rounded-2xl border border-rose-100 bg-white shadow-2xl"
+        class="hidden mb-3 w-[calc(100vw-2rem)] max-w-sm max-h-[calc(100dvh-7.5rem)] flex flex-col overflow-hidden rounded-2xl border border-rose-100 bg-white shadow-2xl"
     >
-        <div class="flex items-center justify-between bg-rose-600 px-4 py-3 text-white">
-            <span class="text-sm font-semibold">Asistente IA - Arriendos</span>
-            <button type="button" id="ia-close" aria-label="Cerrar chat" class="text-xl leading-none text-white/80 hover:text-white">&times;</button>
-        </div>
-
-        <div id="ia-messages" role="log" aria-live="polite" class="flex h-72 flex-col gap-2 overflow-y-auto bg-[#FAF7F8] p-3 text-sm">
-            <div class="mr-8 whitespace-pre-line rounded-xl rounded-tl-none bg-rose-50 p-2.5 text-gray-800">
-                ¡Hola! Pregúntame por tus juegos y arriendos, o pídeme redactar un mensaje para WhatsApp.
+        <div class="flex items-center justify-between bg-rose-600 px-4 py-3 text-white shrink-0">
+            <span class="text-sm font-semibold">Asistente IA · Arriendos</span>
+            <div class="flex items-center gap-1">
+                <button
+                    type="button"
+                    id="ia-clear"
+                    title="Limpiar conversación"
+                    aria-label="Limpiar conversación"
+                    class="rounded-lg p-1.5 text-white/80 hover:bg-rose-700 hover:text-white transition"
+                >
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                    </svg>
+                </button>
+                <button
+                    type="button"
+                    id="ia-minimize"
+                    title="Minimizar chat"
+                    aria-label="Minimizar chat"
+                    class="rounded-lg px-2 py-1 text-base font-bold leading-none text-white/80 hover:bg-rose-700 hover:text-white transition"
+                >
+                    &mdash;
+                </button>
+                <button
+                    type="button"
+                    id="ia-close"
+                    title="Cerrar chat"
+                    aria-label="Cerrar chat"
+                    class="rounded-lg px-1.5 py-0.5 text-xl leading-none text-white/80 hover:bg-rose-700 hover:text-white transition"
+                >
+                    &times;
+                </button>
             </div>
         </div>
 
-        <form id="ia-form" class="flex gap-2 border-t border-rose-100 bg-white p-2">
+        <div
+            id="ia-messages"
+            role="log"
+            aria-live="polite"
+            style="overscroll-behavior: contain;"
+            class="flex h-[44dvh] max-h-[360px] sm:h-72 flex-col gap-2.5 overflow-y-auto overscroll-contain bg-[#FAF7F8] p-3 text-sm"
+        ></div>
+
+        <!-- Opciones rápidas (chips) -->
+        <div id="ia-chips" class="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-t border-rose-100 bg-white px-3 py-2 shrink-0">
+            <button type="button" data-prompt="¿Cuáles son mis arriendos próximos?" class="ia-chip shrink-0 rounded-full border border-rose-200 bg-[#FAF7F8] px-2.5 py-1 text-[11px] font-semibold text-[#111827] hover:bg-rose-50 transition">
+                Arriendos próximos
+            </button>
+            <button type="button" data-prompt="Revisa la disponibilidad para este fin de semana" class="ia-chip shrink-0 rounded-full border border-rose-200 bg-[#FAF7F8] px-2.5 py-1 text-[11px] font-semibold text-[#111827] hover:bg-rose-50 transition">
+                Disponibilidad finde
+            </button>
+            <button type="button" data-prompt="Dame mis datos de transferencia de Banco de Chile" class="ia-chip shrink-0 rounded-full border border-rose-200 bg-[#FAF7F8] px-2.5 py-1 text-[11px] font-semibold text-[#111827] hover:bg-rose-50 transition">
+                Datos de transferencia
+            </button>
+            <button type="button" data-prompt="Dame un resumen de ingresos y gastos de este mes" class="ia-chip shrink-0 rounded-full border border-rose-200 bg-[#FAF7F8] px-2.5 py-1 text-[11px] font-semibold text-[#111827] hover:bg-rose-50 transition">
+                Resumen del mes
+            </button>
+            <button type="button" data-prompt="Redacta un mensaje cordial para enviar por WhatsApp a un cliente con los datos de pago" class="ia-chip shrink-0 rounded-full border border-rose-200 bg-[#FAF7F8] px-2.5 py-1 text-[11px] font-semibold text-[#111827] hover:bg-rose-50 transition">
+                Redactar WhatsApp
+            </button>
+        </div>
+
+        <form id="ia-form" class="flex gap-2 border-t border-rose-100 bg-white p-2 shrink-0">
             <input
                 id="ia-input"
                 type="text"
@@ -755,44 +834,168 @@ document.addEventListener('alpine:init', () => {
 
 <script>
 (() => {
+    const STORAGE_KEY = 'ia_chat_history_v1';
+    const WELCOME_MSG = '¡Hola! Pregúntame por tus juegos y arriendos, o pídeme redactar un mensaje para WhatsApp.';
+
     const panel = document.getElementById('ia-box');
+    const minimizedBar = document.getElementById('ia-minimized-bar');
     const toggle = document.getElementById('ia-toggle');
+    const minimizeBtn = document.getElementById('ia-minimize');
+    const restoreBtn = document.getElementById('ia-restore');
+    const minCloseBtn = document.getElementById('ia-min-close');
+    const clearBtn = document.getElementById('ia-clear');
     const close = document.getElementById('ia-close');
     const messages = document.getElementById('ia-messages');
     const form = document.getElementById('ia-form');
     const input = document.getElementById('ia-input');
     const sendButton = document.getElementById('ia-btn');
+    const chips = document.querySelectorAll('.ia-chip');
 
-    const addMessage = (text, isUser = false, isError = false) => {
-        const message = document.createElement('div');
-        message.className = isUser
-            ? 'ml-8 whitespace-pre-line break-words rounded-xl rounded-tr-none bg-rose-600 p-2.5 text-white'
-            : `mr-8 whitespace-pre-line break-words rounded-xl rounded-tl-none p-2.5 ${isError ? 'bg-red-100 text-red-700' : 'bg-rose-50 text-gray-800'}`;
-        message.textContent = text;
-        messages.appendChild(message);
-        messages.scrollTop = messages.scrollHeight;
-        return message;
+    let history = [];
+
+    const scrollToBottom = () => {
+        messages.scrollTo({ top: messages.scrollHeight, behavior: 'smooth' });
     };
 
-    const setOpen = (open) => {
-        panel.classList.toggle('hidden', !open);
-        toggle.setAttribute('aria-expanded', String(open));
-        if (open) input.focus();
+    const syncBodyScrollLock = (isOpen) => {
+        if (isOpen && window.innerWidth < 1024) {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = '';
+        }
     };
 
-    toggle.addEventListener('click', () => setOpen(panel.classList.contains('hidden')));
-    close.addEventListener('click', () => setOpen(false));
+    const saveHistory = () => {
+        try {
+            sessionStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+        } catch (e) {}
+    };
 
-    form.addEventListener('submit', async (event) => {
-        event.preventDefault();
-        const mensaje = input.value.trim();
+    const renderBubble = (text, isUser = false, isError = false, withCopy = false) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = isUser
+            ? 'ml-8 self-end max-w-[85%] whitespace-pre-line break-words rounded-xl rounded-tr-none bg-rose-600 p-2.5 text-white'
+            : `mr-6 self-start max-w-[90%] whitespace-pre-line break-words rounded-xl rounded-tl-none p-2.5 ${isError ? 'bg-red-100 text-red-700' : 'bg-rose-50 text-gray-800 border border-rose-100'}`;
+
+        const content = document.createElement('div');
+        content.textContent = text;
+        wrapper.appendChild(content);
+
+        if (withCopy && !isUser && !isError) {
+            const footer = document.createElement('div');
+            footer.className = 'mt-1.5 flex justify-end';
+
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-[#6B7280] hover:text-rose-700 transition';
+            copyBtn.textContent = 'Copiar';
+            copyBtn.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    copyBtn.textContent = 'Copiado';
+                    copyBtn.classList.add('text-[#059669]', 'border-emerald-200');
+                    setTimeout(() => {
+                        copyBtn.textContent = 'Copiar';
+                        copyBtn.classList.remove('text-[#059669]', 'border-emerald-200');
+                    }, 1800);
+                } catch (e) {
+                    prompt('Copia la respuesta:', text);
+                }
+            });
+
+            footer.appendChild(copyBtn);
+            wrapper.appendChild(footer);
+        }
+
+        messages.appendChild(wrapper);
+        scrollToBottom();
+        return wrapper;
+    };
+
+    const addMessage = (text, isUser = false, isError = false, persist = true) => {
+        const withCopy = !isUser && !isError;
+        const el = renderBubble(text, isUser, isError, withCopy);
+        if (persist && !isError) {
+            history.push({ text, isUser });
+            saveHistory();
+        }
+        return el;
+    };
+
+    const renderTypingIndicator = () => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'mr-8 self-start flex items-center gap-2 rounded-xl rounded-tl-none border border-rose-100 bg-rose-50 px-3 py-2 text-xs font-medium text-[#6B7280]';
+        wrapper.innerHTML = `
+            <span class="flex gap-1">
+                <span class="h-1.5 w-1.5 rounded-full bg-rose-500 animate-bounce [animation-delay:-0.2s]"></span>
+                <span class="h-1.5 w-1.5 rounded-full bg-rose-500 animate-bounce [animation-delay:-0.1s]"></span>
+                <span class="h-1.5 w-1.5 rounded-full bg-rose-500 animate-bounce"></span>
+            </span>
+            <span>Escribiendo...</span>
+        `;
+        messages.appendChild(wrapper);
+        scrollToBottom();
+        return wrapper;
+    };
+
+    const loadHistory = () => {
+        messages.innerHTML = '';
+        try {
+            const raw = sessionStorage.getItem(STORAGE_KEY);
+            history = raw ? JSON.parse(raw) : [];
+        } catch (e) {
+            history = [];
+        }
+        if (!Array.isArray(history) || history.length === 0) {
+            history = [];
+            renderBubble(WELCOME_MSG, false, false, false);
+        } else {
+            history.forEach((m) => renderBubble(m.text, Boolean(m.isUser), false, !m.isUser));
+        }
+    };
+
+    const setState = (state) => {
+        // state: 'closed' | 'open' | 'minimized'
+        panel.classList.toggle('hidden', state !== 'open');
+        minimizedBar.classList.toggle('hidden', state !== 'minimized');
+        toggle.classList.toggle('hidden', state === 'minimized');
+        toggle.setAttribute('aria-expanded', String(state === 'open'));
+        syncBodyScrollLock(state === 'open');
+        if (state === 'open') {
+            scrollToBottom();
+            setTimeout(() => input.focus(), 50);
+        }
+    };
+
+    loadHistory();
+
+    toggle.addEventListener('click', () => {
+        const isClosed = panel.classList.contains('hidden');
+        setState(isClosed ? 'open' : 'closed');
+    });
+    minimizeBtn.addEventListener('click', () => setState('minimized'));
+    restoreBtn.addEventListener('click', () => setState('open'));
+    close.addEventListener('click', () => setState('closed'));
+    minCloseBtn.addEventListener('click', () => setState('closed'));
+
+    clearBtn.addEventListener('click', () => {
+        history = [];
+        sessionStorage.removeItem(STORAGE_KEY);
+        loadHistory();
+    });
+
+    window.addEventListener('resize', () => {
+        syncBodyScrollLock(!panel.classList.contains('hidden'));
+    });
+
+    const enviarMensaje = async (mensaje) => {
         if (!mensaje) return;
 
-        addMessage(mensaje, true);
+        addMessage(mensaje, true, false, true);
         input.value = '';
         input.disabled = true;
         sendButton.disabled = true;
-        const esperando = addMessage('Pensando...');
+        const esperando = renderTypingIndicator();
 
         try {
             const response = await fetch(@json(route('asistente.chat')), {
@@ -814,15 +1017,29 @@ document.addEventListener('alpine:init', () => {
                 throw new Error('El asistente no devolvió una respuesta válida.');
             }
 
-            addMessage(data.reply);
+            addMessage(data.reply, false, false, true);
         } catch (error) {
             esperando.remove();
-            addMessage(error.message || 'Error de conexión con el asistente.', false, true);
+            addMessage(error.message || 'Error de conexión con el asistente.', false, true, false);
         } finally {
             input.disabled = false;
             sendButton.disabled = false;
             input.focus();
         }
+    };
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        await enviarMensaje(input.value.trim());
+    });
+
+    chips.forEach((chip) => {
+        chip.addEventListener('click', async () => {
+            const promptText = chip.getAttribute('data-prompt');
+            if (promptText && !sendButton.disabled) {
+                await enviarMensaje(promptText);
+            }
+        });
     });
 })();
 </script>
