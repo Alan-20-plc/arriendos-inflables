@@ -102,12 +102,12 @@ class InflablesAppTest extends TestCase
         });
     }
 
-    public function test_asistente_chat_uses_vertex_for_aq_keys_and_returns_gemini_error_details(): void
+    public function test_asistente_chat_uses_gemini_api_for_aq_keys_and_returns_gemini_error_details(): void
     {
         config()->set('services.gemini.key', 'AQ.test-gemini-key');
 
         Http::fake([
-            'https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent*' => Http::response([
+            'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent*' => Http::response([
                 'error' => ['message' => 'La clave no tiene permisos.'],
             ], 403),
         ]);
@@ -118,7 +118,7 @@ class InflablesAppTest extends TestCase
 
         Http::assertSent(fn (ClientRequest $request): bool => str_starts_with(
             $request->url(),
-            'https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=AQ.test-gemini-key'
+            'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=AQ.test-gemini-key'
         )
         );
     }

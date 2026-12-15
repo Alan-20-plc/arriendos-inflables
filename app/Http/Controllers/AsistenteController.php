@@ -28,15 +28,10 @@ class AsistenteController extends Controller
             ."Si te piden redactar mensajes para clientes por WhatsApp, incluye los datos de transferencia si están disponibles.\n\n"
             ."DATOS ACTUALES DEL NEGOCIO:\n".$this->obtenerContextoNegocio();
 
-        $endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
-        if (str_starts_with($apiKey, 'AQ.')) {
-            $endpoint = 'https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent';
-        } elseif (str_starts_with($apiKey, 'AIza')) {
-            $endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
-        }
+        $url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={$apiKey}";
 
         $response = Http::timeout(20)->post(
-            "{$endpoint}?key={$apiKey}",
+            $url,
             [
                 'systemInstruction' => [
                     'parts' => [['text' => $instruccionSistema]],
