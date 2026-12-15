@@ -567,4 +567,130 @@ document.addEventListener('alpine:init', () => {
     }));
 });
 </script>
+
+<div id="ia-widget" class="fixed bottom-24 right-4 z-50">
+    <section
+        id="ia-box"
+        aria-label="Asistente virtual"
+        class="hidden mb-3 w-[calc(100vw-2rem)] max-w-sm overflow-hidden rounded-2xl border border-rose-100 bg-white shadow-2xl"
+    >
+        <div class="flex items-center justify-between bg-rose-600 px-4 py-3 text-white">
+            <span class="text-sm font-semibold">Asistente IA - Arriendos</span>
+            <button type="button" id="ia-close" aria-label="Cerrar chat" class="text-xl leading-none text-white/80 hover:text-white">&times;</button>
+        </div>
+
+        <div id="ia-messages" role="log" aria-live="polite" class="flex h-72 flex-col gap-2 overflow-y-auto bg-[#FAF7F8] p-3 text-sm">
+            <div class="mr-8 whitespace-pre-line rounded-xl rounded-tl-none bg-rose-50 p-2.5 text-gray-800">
+                ¡Hola! Pregúntame por tus juegos y arriendos, o pídeme redactar un mensaje para WhatsApp.
+            </div>
+        </div>
+
+        <form id="ia-form" class="flex gap-2 border-t border-rose-100 bg-white p-2">
+            <input
+                id="ia-input"
+                type="text"
+                maxlength="1000"
+                placeholder="Escribe tu consulta..."
+                aria-label="Escribe tu consulta"
+                required
+                class="min-w-0 flex-1 rounded-xl border border-rose-200 px-3 py-2 text-sm focus:border-rose-500 focus:outline-none"
+            >
+            <button
+                type="submit"
+                id="ia-btn"
+                class="rounded-xl bg-rose-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-50"
+            >
+                Enviar
+            </button>
+        </form>
+    </section>
+
+    <button
+        type="button"
+        id="ia-toggle"
+        aria-label="Abrir asistente virtual"
+        aria-controls="ia-box"
+        aria-expanded="false"
+        class="ml-auto flex h-14 w-14 items-center justify-center rounded-full bg-rose-600 text-white shadow-lg transition hover:bg-rose-700"
+    >
+        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-5l-5 5v-5z" />
+        </svg>
+    </button>
+</div>
+
+<script>
+(() => {
+    const panel = document.getElementById('ia-box');
+    const toggle = document.getElementById('ia-toggle');
+    const close = document.getElementById('ia-close');
+    const messages = document.getElementById('ia-messages');
+    const form = document.getElementById('ia-form');
+    const input = document.getElementById('ia-input');
+    const sendButton = document.getElementById('ia-btn');
+
+    const addMessage = (text, isUser = false, isError = false) => {
+        const message = document.createElement('div');
+        message.className = isUser
+            ? 'ml-8 whitespace-pre-line break-words rounded-xl rounded-tr-none bg-rose-600 p-2.5 text-white'
+            : `mr-8 whitespace-pre-line break-words rounded-xl rounded-tl-none p-2.5 ${isError ? 'bg-red-100 text-red-700' : 'bg-rose-50 text-gray-800'}`;
+        message.textContent = text;
+        messages.appendChild(message);
+        messages.scrollTop = messages.scrollHeight;
+        return message;
+    };
+
+    const setOpen = (open) => {
+        panel.classList.toggle('hidden', !open);
+        toggle.setAttribute('aria-expanded', String(open));
+        if (open) input.focus();
+    };
+
+    toggle.addEventListener('click', () => setOpen(panel.classList.contains('hidden')));
+    close.addEventListener('click', () => setOpen(false));
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const mensaje = input.value.trim();
+        if (!mensaje) return;
+
+        addMessage(mensaje, true);
+        input.value = '';
+        input.disabled = true;
+        sendButton.disabled = true;
+        const esperando = addMessage('Pensando...');
+
+        try {
+            const response = await fetch(@json(route('asistente.chat')), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                },
+                body: JSON.stringify({ mensaje }),
+            });
+            const data = await response.json();
+            esperando.remove();
+
+            if (!response.ok) {
+                throw new Error(data.reply || data.message || 'No se pudo completar la consulta.');
+            }
+            if (typeof data.reply !== 'string' || !data.reply.trim()) {
+                throw new Error('El asistente no devolvió una respuesta válida.');
+            }
+
+            addMessage(data.reply);
+        } catch (error) {
+            esperando.remove();
+            addMessage(error.message || 'Error de conexión con el asistente.', false, true);
+        } finally {
+            input.disabled = false;
+            sendButton.disabled = false;
+            input.focus();
+        }
+    });
+})();
+</script>
+
 @endsection

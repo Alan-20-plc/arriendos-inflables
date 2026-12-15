@@ -25,6 +25,8 @@ Route::get('/disponibilidad', [DisponibilidadController::class, 'index'])->name(
 Route::middleware('auth')->group(function () {
     Route::get('/', [AppController::class, 'index'])->name('app.index');
     Route::get('/resumen', [AppController::class, 'resumen'])->name('app.resumen');
+    Route::post('/asistente/chat', [App\Http\Controllers\AsistenteController::class, 'chat'])
+        ->name('asistente.chat');
 
     Route::put('/configuracion', [ConfiguracionController::class, 'update'])->name('configuracion.update');
 
