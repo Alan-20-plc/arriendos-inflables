@@ -195,6 +195,54 @@ document.addEventListener('alpine:init', () => {
             activo: true,
         },
 
+        parseCLP(valor) {
+            const digits = String(valor ?? '').replace(/\D+/g, '');
+            return digits === '' ? 0 : parseInt(digits, 10);
+        },
+
+        formatInputCLP(valor) {
+            const digits = String(valor ?? '').replace(/\D+/g, '');
+            if (digits === '') return '';
+            return parseInt(digits, 10).toLocaleString('es-CL');
+        },
+
+        init() {
+            const clpFields = [
+                { selector: 'input[x-model\\.number="formArriendo.precio_total"]', obj: 'formArriendo', key: 'precio_total' },
+                { selector: 'input[x-model\\.number="formArriendo.monto_abono"]', obj: 'formArriendo', key: 'monto_abono' },
+                { selector: 'input[x-model\\.number="formGasto.monto"]', obj: 'formGasto', key: 'monto' },
+                { selector: 'input[x-model\\.number="formJuego.precio_base"]', obj: 'formJuego', key: 'precio_base' },
+                { selector: 'input[x-model\\.number="formConfig.inversion_inicial"]', obj: 'formConfig', key: 'inversion_inicial' },
+                { selector: 'input[x-model\\.number="formConfig.monto_reserva_defecto"]', obj: 'formConfig', key: 'monto_reserva_defecto' },
+            ];
+
+            this.$nextTick(() => {
+                clpFields.forEach(({ selector, obj, key }) => {
+                    const el = this.$root.querySelector(selector);
+                    if (!el) return;
+
+                    el.type = 'text';
+                    el.setAttribute('inputmode', 'numeric');
+                    el.removeAttribute('step');
+                    el.value = this.formatInputCLP(this[obj][key]);
+
+                    el.addEventListener('input', (e) => {
+                        e.stopImmediatePropagation();
+                        const formatted = this.formatInputCLP(el.value);
+                        el.value = formatted;
+                        this[obj][key] = formatted;
+                    }, true);
+
+                    this.$watch(`${obj}.${key}`, (val) => {
+                        const formatted = this.formatInputCLP(val);
+                        if (el.value !== formatted) {
+                            el.value = formatted;
+                        }
+                    });
+                });
+            });
+        },
+
         csrfToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute('content');
         },
@@ -244,8 +292,8 @@ document.addEventListener('alpine:init', () => {
         },
 
         saldoCalculado() {
-            const total = Number(this.formArriendo.precio_total) || 0;
-            const reserva = Math.max(0, Number(this.formArriendo.monto_abono) || 0);
+            const total = this.parseCLP(this.formArriendo.precio_total);
+            const reserva = this.parseCLP(this.formArriendo.monto_abono);
             return Math.max(0, total - reserva);
         },
 
@@ -473,6 +521,12 @@ document.addEventListener('alpine:init', () => {
                 const url = esEdicion ? `/arriendos/${this.editandoArriendoId}` : '/arriendos';
                 const method = esEdicion ? 'PUT' : 'POST';
 
+                const payload = {
+                    ...this.formArriendo,
+                    precio_total: this.parseCLP(this.formArriendo.precio_total),
+                    monto_abono: this.parseCLP(this.formArriendo.monto_abono),
+                };
+
                 const res = await fetch(url, {
                     method,
                     headers: {
@@ -480,7 +534,7 @@ document.addEventListener('alpine:init', () => {
                         'Accept': 'application/json',
                         'X-CSRF-TOKEN': this.csrfToken(),
                     },
-                    body: JSON.stringify(this.formArriendo),
+                    body: JSON.stringify(payload),
                 });
                 const data = await res.json();
 
@@ -547,6 +601,11 @@ document.addEventListener('alpine:init', () => {
                 const url = esEdicion ? `/gastos/${this.editandoGastoId}` : '/gastos';
                 const method = esEdicion ? 'PUT' : 'POST';
 
+                const payload = {
+                    ...this.formGasto,
+                    monto: this.parseCLP(this.formGasto.monto),
+                };
+
                 const res = await fetch(url, {
                     method,
                     headers: {
@@ -554,7 +613,7 @@ document.addEventListener('alpine:init', () => {
                         'Accept': 'application/json',
                         'X-CSRF-TOKEN': this.csrfToken(),
                     },
-                    body: JSON.stringify(this.formGasto),
+                    body: JSON.stringify(payload),
                 });
                 const data = await res.json();
                 if (res.ok && data.ok) {
@@ -592,6 +651,12 @@ document.addEventListener('alpine:init', () => {
         async guardarConfiguracion() {
             this.cargando = true;
             try {
+                const payload = {
+                    ...this.formConfig,
+                    inversion_inicial: this.parseCLP(this.formConfig.inversion_inicial),
+                    monto_reserva_defecto: this.parseCLP(this.formConfig.monto_reserva_defecto),
+                };
+
                 const res = await fetch('/configuracion', {
                     method: 'PUT',
                     headers: {
@@ -599,7 +664,7 @@ document.addEventListener('alpine:init', () => {
                         'Accept': 'application/json',
                         'X-CSRF-TOKEN': this.csrfToken(),
                     },
-                    body: JSON.stringify(this.formConfig),
+                    body: JSON.stringify(payload),
                 });
                 const data = await res.json();
                 if (res.ok && data.ok) {
@@ -640,6 +705,11 @@ document.addEventListener('alpine:init', () => {
                 const url = esEdicion ? `/juegos/${this.editandoJuegoId}` : '/juegos';
                 const method = esEdicion ? 'PUT' : 'POST';
 
+                const payload = {
+                    ...this.formJuego,
+                    precio_base: this.parseCLP(this.formJuego.precio_base),
+                };
+
                 const res = await fetch(url, {
                     method,
                     headers: {
@@ -647,7 +717,7 @@ document.addEventListener('alpine:init', () => {
                         'Accept': 'application/json',
                         'X-CSRF-TOKEN': this.csrfToken(),
                     },
-                    body: JSON.stringify(this.formJuego),
+                    body: JSON.stringify(payload),
                 });
                 const data = await res.json();
                 if (res.ok && data.ok) {
