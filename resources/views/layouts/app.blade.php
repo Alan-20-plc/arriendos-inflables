@@ -9,7 +9,7 @@
 
     <!-- PWA & iOS Support -->
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#E11D48">
+    <meta name="theme-color" content="#FDE8EF">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Arriendos">
@@ -24,7 +24,7 @@
         body {
             font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             -webkit-tap-highlight-color: transparent;
-            background-color: #FAF7F8;
+            background-color: #FDE8EF;
             color: #111827;
         }
         .safe-top {

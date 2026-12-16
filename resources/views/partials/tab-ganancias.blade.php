@@ -1,7 +1,7 @@
 <section x-show="tab === 'ganancias'" x-transition.opacity.duration.150ms x-cloak class="space-y-4 lg:grid lg:grid-cols-2 lg:gap-6 lg:space-y-0 lg:items-start">
     <div class="space-y-4">
     <!-- Filtro Mes y Año -->
-    <div class="bg-white rounded-2xl border border-rose-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 space-y-3">
+    <div class="bg-white rounded-2xl border border-rose-200 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 space-y-3">
         <h2 class="text-sm font-semibold text-[#111827]">Período de cálculo</h2>
         <div class="grid grid-cols-2 gap-3">
             <div class="space-y-1">
@@ -9,7 +9,7 @@
                 <select
                     x-model="filtro.mes"
                     @change="cargarResumen()"
-                    class="w-full px-3 py-2.5 rounded-xl border border-rose-200 bg-[#FAF7F8] text-sm font-semibold text-[#111827] focus:outline-none focus:ring-2 focus:ring-rose-500"
+                    class="w-full px-3 py-2.5 rounded-xl border border-rose-200 bg-[#FFF5F8] text-sm font-semibold text-[#111827] focus:outline-none focus:ring-2 focus:ring-rose-500"
                 >
                     <option value="all">Todo el año</option>
                     <option value="1">Enero</option>
@@ -31,7 +31,7 @@
                 <select
                     x-model.number="filtro.anio"
                     @change="cargarResumen()"
-                    class="w-full px-3 py-2.5 rounded-xl border border-rose-200 bg-[#FAF7F8] text-sm font-semibold text-[#111827] tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500"
+                    class="w-full px-3 py-2.5 rounded-xl border border-rose-200 bg-[#FFF5F8] text-sm font-semibold text-[#111827] tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500"
                 >
                     <option value="2025">2025</option>
                     <option value="2026">2026</option>
@@ -42,7 +42,7 @@
     </div>
 
     <!-- Boleta Paso a Paso -->
-    <div class="bg-white rounded-2xl border border-rose-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 space-y-3">
+    <div class="bg-white rounded-2xl border border-rose-200 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-rose-100 pb-2.5">
             <h3 class="text-sm font-semibold text-[#111827]">Balance financiero</h3>
             <span class="text-xs font-semibold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg" x-text="etiquetaPeriodo()"></span>
@@ -66,7 +66,7 @@
                 <span class="text-base font-bold text-[#111827] tabular-nums" x-text="'-' + formatoCLP(resumen.total_gastos)"></span>
             </div>
 
-            <div class="flex items-center justify-between pt-3 border-t border-rose-200 bg-[#FAF7F8] -mx-1 px-3 py-3 rounded-xl">
+            <div class="flex items-center justify-between pt-3 border-t border-rose-200 bg-[#FFF5F8] -mx-1 px-3 py-3 rounded-xl">
                 <div>
                     <p class="font-bold text-[#111827]">Ganancia limpia</p>
                     <p class="text-[11px] text-[#6B7280]">Total recibido menos gastos</p>
@@ -78,11 +78,11 @@
 
     <!-- Reparto Dinámico -->
     <div class="grid grid-cols-2 gap-3">
-        <div class="bg-white rounded-2xl border border-rose-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 text-center space-y-1">
+        <div class="bg-white rounded-2xl border border-rose-200 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 text-center space-y-1">
             <p class="text-xs font-semibold text-[#6B7280]" x-text="'Tu parte (' + resumen.porcentaje_ella + '%)'"></p>
             <p class="text-2xl font-bold text-[#059669] tabular-nums" x-text="formatoCLP(resumen.parte_mia)"></p>
         </div>
-        <div class="bg-white rounded-2xl border border-rose-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 text-center space-y-1">
+        <div class="bg-white rounded-2xl border border-rose-200 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 text-center space-y-1">
             <p class="text-xs font-semibold text-[#6B7280]" x-text="'Parte de tu papá (' + resumen.porcentaje_papa + '%)'"></p>
             <p class="text-2xl font-bold text-[#059669] tabular-nums" x-text="formatoCLP(resumen.parte_papa)"></p>
         </div>
@@ -91,7 +91,7 @@
 
     <div class="space-y-4">
     <!-- Desglose por Método de Pago -->
-    <div class="bg-white rounded-2xl border border-rose-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 space-y-2.5">
+    <div class="bg-white rounded-2xl border border-rose-200 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 space-y-2.5">
         <h3 class="text-xs font-semibold text-[#6B7280] uppercase tracking-wider">Ingresos por método de pago</h3>
         <div class="space-y-2 text-xs">
             <div class="flex items-center justify-between py-1">
@@ -110,7 +110,7 @@
     </div>
 
     <!-- Recuperación de Inversión -->
-    <div class="bg-white rounded-2xl border border-rose-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 space-y-3">
+    <div class="bg-white rounded-2xl border border-rose-200 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 space-y-3">
         <div class="flex items-center justify-between">
             <div>
                 <h3 class="text-sm font-semibold text-[#111827]">Recuperación de inversión</h3>
@@ -125,11 +125,11 @@
         </div>
 
         <div class="grid grid-cols-2 gap-2 text-xs pt-0.5">
-            <div class="bg-[#FAF7F8] rounded-xl p-2.5 border border-rose-100">
+            <div class="bg-[#FFF5F8] rounded-xl p-2.5 border border-rose-100">
                 <p class="text-[11px] text-[#6B7280]">Recuperado histórico</p>
                 <p class="text-sm font-bold text-[#059669] tabular-nums mt-0.5" x-text="formatoCLP(resumen.inversion.recuperado)"></p>
             </div>
-            <div class="bg-[#FAF7F8] rounded-xl p-2.5 border border-rose-100">
+            <div class="bg-[#FFF5F8] rounded-xl p-2.5 border border-rose-100">
                 <p class="text-[11px] text-[#6B7280]">Falta por recuperar</p>
                 <p class="text-sm font-bold text-[#111827] tabular-nums mt-0.5" x-text="formatoCLP(resumen.inversion.faltante)"></p>
             </div>
@@ -137,7 +137,7 @@
     </div>
 
     <!-- Saldo Por Cobrar -->
-    <div class="bg-white rounded-2xl border border-rose-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 flex items-center justify-between gap-3">
+    <div class="bg-white rounded-2xl border border-rose-200 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 flex items-center justify-between gap-3">
         <div>
             <p class="text-sm font-semibold text-[#111827]">Por cobrar en el período</p>
             <p class="text-xs text-[#6B7280]">Saldos pendientes de eventos agendados.</p>

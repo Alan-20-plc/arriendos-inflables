@@ -1,11 +1,11 @@
 <section x-show="tab === 'registrar'" x-transition.opacity.duration.150ms x-cloak class="space-y-4">
     <!-- Selector Arriendo / Gasto -->
-    <div class="bg-white rounded-2xl border border-rose-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-1.5 grid grid-cols-2 gap-1.5">
+    <div class="bg-white rounded-2xl border border-rose-200 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-1.5 grid grid-cols-2 gap-1.5">
         <button
             type="button"
             @click="modoRegistro = 'arriendo'"
             class="min-h-[42px] px-3 py-2 rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 transition"
-            :class="modoRegistro === 'arriendo' ? 'bg-rose-600 text-white' : 'text-[#6B7280] hover:bg-[#FAF7F8]'"
+            :class="modoRegistro === 'arriendo' ? 'bg-rose-600 text-white' : 'text-[#6B7280] hover:bg-[#FFF5F8]'"
         >
             <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
@@ -16,7 +16,7 @@
             type="button"
             @click="modoRegistro = 'gasto'"
             class="min-h-[42px] px-3 py-2 rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 transition"
-            :class="modoRegistro === 'gasto' ? 'bg-rose-600 text-white' : 'text-[#6B7280] hover:bg-[#FAF7F8]'"
+            :class="modoRegistro === 'gasto' ? 'bg-rose-600 text-white' : 'text-[#6B7280] hover:bg-[#FFF5F8]'"
         >
             <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 0 0-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 0 1-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 0 0 3 15h-.75" />
@@ -29,7 +29,7 @@
     <form
         x-show="modoRegistro === 'arriendo'"
         @submit.prevent="guardarArriendo"
-        class="bg-white rounded-2xl border border-rose-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 space-y-3.5"
+        class="bg-white rounded-2xl border border-rose-200 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 space-y-3.5"
     >
         <div class="flex items-center justify-between">
             <div>
@@ -40,7 +40,7 @@
                 <button
                     type="button"
                     @click="cancelarEdicionArriendo()"
-                    class="px-3 py-1.5 rounded-xl bg-[#FAF7F8] border border-rose-200 text-xs font-semibold text-[#6B7280]"
+                    class="px-3 py-1.5 rounded-xl bg-[#FFF5F8] border border-rose-200 text-xs font-semibold text-[#6B7280]"
                 >
                     Cancelar edición
                 </button>
@@ -54,7 +54,7 @@
                 x-model="formArriendo.cliente_nombre"
                 required
                 placeholder="Nombre completo"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-[#FAF7F8] text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-rose-500"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-[#FFF5F8] text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-rose-500"
             >
         </div>
 
@@ -65,7 +65,7 @@
                 x-model="formArriendo.cliente_telefono"
                 required
                 placeholder="+56 9 0000 0000"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-[#FAF7F8] text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-rose-500"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-[#FFF5F8] text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-rose-500"
             >
         </div>
 
@@ -75,7 +75,7 @@
                 <select
                     x-model="juegoSeleccionadoId"
                     @change="seleccionarJuegoCatalogo(juegoSeleccionadoId)"
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-rose-50/50 text-sm font-medium text-[#111827] focus:outline-none focus:ring-2 focus:ring-rose-500"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-[#FFF5F8] text-sm font-medium text-[#111827] focus:outline-none focus:ring-2 focus:ring-rose-500"
                 >
                     <option value="">Seleccionar juego del catálogo...</option>
                     <template x-for="j in juegosActivos()" :key="j.id">
@@ -90,7 +90,7 @@
             <select
                 x-model="formArriendo.equipo"
                 required
-                class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-[#FAF7F8] text-sm font-semibold text-[#111827] focus:outline-none focus:ring-2 focus:ring-rose-500"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-[#FFF5F8] text-sm font-semibold text-[#111827] focus:outline-none focus:ring-2 focus:ring-rose-500"
             >
                 <option value="pack">Pack Completo (Inflable + Trampolín)</option>
                 <option value="inflable">Solo Juego Inflable</option>
@@ -105,7 +105,7 @@
                     type="date"
                     x-model="formArriendo.fecha_evento"
                     required
-                    class="w-full px-3 py-2.5 rounded-xl border border-rose-200 bg-[#FAF7F8] text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-rose-500"
+                    class="w-full px-3 py-2.5 rounded-xl border border-rose-200 bg-[#FFF5F8] text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-rose-500"
                 >
             </div>
             <div class="space-y-1">
@@ -114,7 +114,7 @@
                     type="time"
                     x-model="formArriendo.hora_inicio"
                     required
-                    class="w-full px-3 py-2.5 rounded-xl border border-rose-200 bg-[#FAF7F8] text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-rose-500"
+                    class="w-full px-3 py-2.5 rounded-xl border border-rose-200 bg-[#FFF5F8] text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-rose-500"
                 >
             </div>
         </div>
@@ -126,7 +126,7 @@
                 x-model="formArriendo.direccion"
                 required
                 placeholder="Calle, número y comuna"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-[#FAF7F8] text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-rose-500"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-[#FFF5F8] text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-rose-500"
             >
         </div>
 
@@ -139,12 +139,12 @@
                 x-model.number="formArriendo.precio_total"
                 required
                 placeholder="50000"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-[#FAF7F8] text-base font-bold text-[#111827] tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-[#FFF5F8] text-base font-bold text-[#111827] tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500"
             >
         </div>
 
         <!-- Monto de reserva editable y saldo automático -->
-        <div class="bg-[#FAF7F8] border border-rose-100 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+        <div class="bg-[#FFF5F8] border border-rose-100 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
             <div class="space-y-1">
                 <label class="block text-[11px] font-semibold text-[#111827]">Monto de reserva / abono (CLP)</label>
                 <input
@@ -155,7 +155,7 @@
                     x-model.number="formArriendo.monto_abono"
                     required
                     placeholder="10000"
-                    class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-white text-sm font-bold text-[#111827] tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500"
+                    class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-[#FFF5F8] text-sm font-bold text-[#111827] tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500"
                 >
             </div>
             <div class="bg-white rounded-xl border border-rose-100 px-3 py-2">
@@ -166,7 +166,7 @@
 
         <template x-if="!editandoArriendoId">
             <div class="space-y-2">
-                <label class="flex items-center gap-2.5 bg-[#FAF7F8] border border-rose-100 rounded-xl p-3 cursor-pointer">
+                <label class="flex items-center gap-2.5 bg-[#FFF5F8] border border-rose-100 rounded-xl p-3 cursor-pointer">
                     <input type="checkbox" x-model="formArriendo.abono_pagado" class="w-4 h-4 accent-rose-600 rounded">
                     <span class="text-xs font-semibold text-[#111827]">Reserva ya pagada</span>
                 </label>
@@ -197,7 +197,7 @@
                 rows="2"
                 x-model="formArriendo.notas"
                 placeholder="Indicaciones de acceso o detalles del evento"
-                class="w-full px-3.5 py-2 rounded-xl border border-rose-200 bg-[#FAF7F8] text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-rose-500"
+                class="w-full px-3.5 py-2 rounded-xl border border-rose-200 bg-[#FFF5F8] text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-rose-500"
             ></textarea>
         </div>
 
@@ -217,7 +217,7 @@
     <div x-show="modoRegistro === 'gasto'" class="space-y-4 lg:grid lg:grid-cols-2 lg:gap-6 lg:space-y-0 lg:items-start">
         <form
             @submit.prevent="guardarGasto"
-            class="bg-white rounded-2xl border border-rose-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 space-y-3.5"
+            class="bg-white rounded-2xl border border-rose-200 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 space-y-3.5"
         >
             <div class="flex items-center justify-between">
                 <div>
@@ -228,7 +228,7 @@
                     <button
                         type="button"
                         @click="cancelarEdicionGasto()"
-                        class="px-3 py-1.5 rounded-xl bg-[#FAF7F8] border border-rose-200 text-xs font-semibold text-[#6B7280]"
+                        class="px-3 py-1.5 rounded-xl bg-[#FFF5F8] border border-rose-200 text-xs font-semibold text-[#6B7280]"
                     >
                         Cancelar edición
                     </button>
@@ -240,22 +240,22 @@
                 <div class="grid grid-cols-2 gap-2">
                     <button type="button" @click="formGasto.categoria = 'bencina'"
                         class="min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold border transition"
-                        :class="formGasto.categoria === 'bencina' ? 'bg-rose-600 text-white border-rose-600' : 'bg-[#FAF7F8] text-[#111827] border-rose-200'">
+                        :class="formGasto.categoria === 'bencina' ? 'bg-rose-600 text-white border-rose-600' : 'bg-[#FFF5F8] text-[#111827] border-rose-200'">
                         Bencina
                     </button>
                     <button type="button" @click="formGasto.categoria = 'limpieza'"
                         class="min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold border transition"
-                        :class="formGasto.categoria === 'limpieza' ? 'bg-rose-600 text-white border-rose-600' : 'bg-[#FAF7F8] text-[#111827] border-rose-200'">
+                        :class="formGasto.categoria === 'limpieza' ? 'bg-rose-600 text-white border-rose-600' : 'bg-[#FFF5F8] text-[#111827] border-rose-200'">
                         Limpieza
                     </button>
                     <button type="button" @click="formGasto.categoria = 'mantenimiento'"
                         class="min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold border transition"
-                        :class="formGasto.categoria === 'mantenimiento' ? 'bg-rose-600 text-white border-rose-600' : 'bg-[#FAF7F8] text-[#111827] border-rose-200'">
+                        :class="formGasto.categoria === 'mantenimiento' ? 'bg-rose-600 text-white border-rose-600' : 'bg-[#FFF5F8] text-[#111827] border-rose-200'">
                         Mantenimiento
                     </button>
                     <button type="button" @click="formGasto.categoria = 'otro'"
                         class="min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold border transition"
-                        :class="formGasto.categoria === 'otro' ? 'bg-rose-600 text-white border-rose-600' : 'bg-[#FAF7F8] text-[#111827] border-rose-200'">
+                        :class="formGasto.categoria === 'otro' ? 'bg-rose-600 text-white border-rose-600' : 'bg-[#FFF5F8] text-[#111827] border-rose-200'">
                         Otro
                     </button>
                 </div>
@@ -271,7 +271,7 @@
                         x-model.number="formGasto.monto"
                         required
                         placeholder="15000"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-[#FAF7F8] text-base font-bold text-[#111827] tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-[#FFF5F8] text-base font-bold text-[#111827] tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500"
                     >
                 </div>
                 <div class="space-y-1">
@@ -280,7 +280,7 @@
                         type="date"
                         x-model="formGasto.fecha"
                         required
-                        class="w-full px-3 py-2.5 rounded-xl border border-rose-200 bg-[#FAF7F8] text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-rose-500"
+                        class="w-full px-3 py-2.5 rounded-xl border border-rose-200 bg-[#FFF5F8] text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-rose-500"
                     >
                 </div>
             </div>
@@ -291,7 +291,7 @@
                     type="text"
                     x-model="formGasto.descripcion"
                     placeholder="Detalle del gasto"
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-[#FAF7F8] text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-rose-500"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-[#FFF5F8] text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-rose-500"
                 >
             </div>
 
@@ -308,13 +308,13 @@
         </form>
 
         <!-- Gastos del período -->
-        <div class="bg-white rounded-2xl border border-rose-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 space-y-3">
+        <div class="bg-white rounded-2xl border border-rose-200 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 space-y-3">
             <h3 class="text-sm font-semibold text-[#111827]">Gastos · <span class="text-rose-600" x-text="etiquetaPeriodo()"></span></h3>
             <template x-if="gastosPeriodo.length === 0">
                 <p class="text-xs text-[#6B7280] text-center py-4">No hay gastos registrados en este período.</p>
             </template>
             <template x-for="g in gastosPeriodo" :key="g.id">
-                <div class="bg-[#FAF7F8] border border-rose-100 rounded-xl p-3 space-y-2">
+                <div class="bg-[#FFF5F8] border border-rose-100 rounded-xl p-3 space-y-2">
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
                             <p class="text-xs font-bold text-[#111827] capitalize" x-text="g.categoria"></p>

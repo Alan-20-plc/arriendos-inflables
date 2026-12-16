@@ -3,7 +3,7 @@
 @section('content')
 <div
     x-data="arriendosApp(@js($initialData))"
-    class="max-w-md lg:max-w-none mx-auto min-h-screen bg-[#FAF7F8] relative flex flex-col lg:flex-row border-x lg:border-x-0 border-rose-100"
+    class="max-w-md lg:max-w-none mx-auto min-h-screen bg-[#FDE8EF] relative flex flex-col lg:flex-row border-x lg:border-x-0 border-rose-200"
 >
     <!-- Toast / Banner discreto de estado -->
     <div
@@ -63,7 +63,7 @@
     </div>
 
     <!-- Barra de Navegación: Inferior fija en móvil / Lateral izquierda fija en PC (lg:) -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md lg:inset-y-0 lg:left-0 lg:translate-x-0 lg:w-64 lg:max-w-none bg-white/95 backdrop-blur-md border-t lg:border-t-0 lg:border-r border-rose-100 z-40 safe-bottom px-2 pt-2 lg:p-5 lg:flex lg:flex-col lg:justify-between">
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md lg:inset-y-0 lg:left-0 lg:translate-x-0 lg:w-64 lg:max-w-none bg-[#FFF5F8] backdrop-blur-md border-t lg:border-t-0 lg:border-r border-rose-200 z-40 safe-bottom px-2 pt-2 lg:p-5 lg:flex lg:flex-col lg:justify-between">
         <div>
             <div class="hidden lg:block px-2 pb-5 mb-4 border-b border-rose-100">
                 <p class="text-sm font-bold text-[#111827]">Arriendos Inflables</p>
@@ -75,7 +75,7 @@
                     type="button"
                     @click="tab = 'inicio'"
                     class="min-h-[52px] lg:min-h-0 px-2 lg:px-3.5 py-1.5 lg:py-2.5 rounded-xl flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 transition"
-                    :class="tab === 'inicio' ? 'text-rose-600 bg-rose-50/70' : 'text-[#6B7280] hover:bg-[#FAF7F8]'"
+                    :class="tab === 'inicio' ? 'text-rose-600 bg-[#FCE7F3]' : 'text-[#6B7280] hover:bg-[#FFF5F8]'"
                 >
                     <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
@@ -87,7 +87,7 @@
                     type="button"
                     @click="tab = 'registrar'"
                     class="min-h-[52px] lg:min-h-0 px-2 lg:px-3.5 py-1.5 lg:py-2.5 rounded-xl flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 transition"
-                    :class="tab === 'registrar' ? 'text-rose-600 bg-rose-50/70' : 'text-[#6B7280] hover:bg-[#FAF7F8]'"
+                    :class="tab === 'registrar' ? 'text-rose-600 bg-[#FCE7F3]' : 'text-[#6B7280] hover:bg-[#FFF5F8]'"
                 >
                     <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
@@ -99,7 +99,7 @@
                     type="button"
                     @click="tab = 'ganancias'"
                     class="min-h-[52px] lg:min-h-0 px-2 lg:px-3.5 py-1.5 lg:py-2.5 rounded-xl flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 transition"
-                    :class="tab === 'ganancias' ? 'text-rose-600 bg-rose-50/70' : 'text-[#6B7280] hover:bg-[#FAF7F8]'"
+                    :class="tab === 'ganancias' ? 'text-rose-600 bg-[#FCE7F3]' : 'text-[#6B7280] hover:bg-[#FFF5F8]'"
                 >
                     <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
@@ -111,7 +111,7 @@
                     type="button"
                     @click="tab = 'configuracion'"
                     class="min-h-[52px] lg:min-h-0 px-2 lg:px-3.5 py-1.5 lg:py-2.5 rounded-xl flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 transition"
-                    :class="tab === 'configuracion' ? 'text-rose-600 bg-rose-50/70' : 'text-[#6B7280] hover:bg-[#FAF7F8]'"
+                    :class="tab === 'configuracion' ? 'text-rose-600 bg-[#FCE7F3]' : 'text-[#6B7280] hover:bg-[#FFF5F8]'"
                 >
                     <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" />
@@ -859,7 +859,7 @@ document.addEventListener('alpine:init', () => {
     <section
         id="ia-box"
         aria-label="Asistente virtual"
-        class="fixed inset-0 z-50 m-0 hidden h-[100dvh] w-full max-w-none flex flex-col overflow-hidden rounded-none border border-rose-100 bg-white shadow-2xl lg:static lg:inset-auto lg:z-auto lg:mb-3 lg:h-auto lg:w-[calc(100vw-2rem)] lg:max-w-sm lg:max-h-[calc(100dvh-7.5rem)] lg:rounded-2xl"
+        class="fixed inset-0 z-50 m-0 hidden h-[100dvh] w-full max-w-none flex flex-col overflow-hidden rounded-none border border-rose-200 bg-white shadow-2xl lg:static lg:inset-auto lg:z-auto lg:mb-3 lg:h-auto lg:w-[calc(100vw-2rem)] lg:max-w-sm lg:max-h-[calc(100dvh-7.5rem)] lg:rounded-2xl"
     >
         <div class="flex items-center justify-between bg-rose-600 px-4 py-3 text-white shrink-0">
             <span class="text-sm font-semibold">Asistente IA · Arriendos</span>
@@ -901,24 +901,24 @@ document.addEventListener('alpine:init', () => {
             role="log"
             aria-live="polite"
             style="overscroll-behavior: contain;"
-            class="flex h-0 min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain bg-[#FAF7F8] p-3 text-sm lg:h-72 lg:max-h-[360px] lg:flex-none"
+            class="flex h-0 min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain bg-[#FFF5F8] p-3 text-sm lg:h-72 lg:max-h-[360px] lg:flex-none"
         ></div>
 
         <!-- Opciones rápidas (chips) -->
-        <div id="ia-chips" class="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-t border-rose-100 bg-white px-3 py-2 shrink-0">
-            <button type="button" data-prompt="¿Cuáles son mis arriendos próximos?" class="ia-chip shrink-0 rounded-full border border-rose-200 bg-[#FAF7F8] px-2.5 py-1 text-[11px] font-semibold text-[#111827] hover:bg-rose-50 transition">
+        <div id="ia-chips" class="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-t border-rose-100 bg-[#FFF5F8] px-3 py-2 shrink-0">
+            <button type="button" data-prompt="¿Cuáles son mis arriendos próximos?" class="ia-chip shrink-0 rounded-full border border-rose-200 bg-[#FFF5F8] px-2.5 py-1 text-[11px] font-semibold text-[#111827] hover:bg-rose-50 transition">
                 Arriendos próximos
             </button>
-            <button type="button" data-prompt="Revisa la disponibilidad para este fin de semana" class="ia-chip shrink-0 rounded-full border border-rose-200 bg-[#FAF7F8] px-2.5 py-1 text-[11px] font-semibold text-[#111827] hover:bg-rose-50 transition">
+            <button type="button" data-prompt="Revisa la disponibilidad para este fin de semana" class="ia-chip shrink-0 rounded-full border border-rose-200 bg-[#FFF5F8] px-2.5 py-1 text-[11px] font-semibold text-[#111827] hover:bg-rose-50 transition">
                 Disponibilidad finde
             </button>
-            <button type="button" data-prompt="Dame mis datos de transferencia de Banco de Chile" class="ia-chip shrink-0 rounded-full border border-rose-200 bg-[#FAF7F8] px-2.5 py-1 text-[11px] font-semibold text-[#111827] hover:bg-rose-50 transition">
+            <button type="button" data-prompt="Dame mis datos de transferencia de Banco de Chile" class="ia-chip shrink-0 rounded-full border border-rose-200 bg-[#FFF5F8] px-2.5 py-1 text-[11px] font-semibold text-[#111827] hover:bg-rose-50 transition">
                 Datos de transferencia
             </button>
-            <button type="button" data-prompt="Dame un resumen de ingresos y gastos de este mes" class="ia-chip shrink-0 rounded-full border border-rose-200 bg-[#FAF7F8] px-2.5 py-1 text-[11px] font-semibold text-[#111827] hover:bg-rose-50 transition">
+            <button type="button" data-prompt="Dame un resumen de ingresos y gastos de este mes" class="ia-chip shrink-0 rounded-full border border-rose-200 bg-[#FFF5F8] px-2.5 py-1 text-[11px] font-semibold text-[#111827] hover:bg-rose-50 transition">
                 Resumen del mes
             </button>
-            <button type="button" data-prompt="Redacta un mensaje cordial para enviar por WhatsApp a un cliente con los datos de pago" class="ia-chip shrink-0 rounded-full border border-rose-200 bg-[#FAF7F8] px-2.5 py-1 text-[11px] font-semibold text-[#111827] hover:bg-rose-50 transition">
+            <button type="button" data-prompt="Redacta un mensaje cordial para enviar por WhatsApp a un cliente con los datos de pago" class="ia-chip shrink-0 rounded-full border border-rose-200 bg-[#FFF5F8] px-2.5 py-1 text-[11px] font-semibold text-[#111827] hover:bg-rose-50 transition">
                 Redactar WhatsApp
             </button>
         </div>
@@ -931,7 +931,7 @@ document.addEventListener('alpine:init', () => {
                 placeholder="Escribe tu consulta..."
                 aria-label="Escribe tu consulta"
                 required
-                class="min-w-0 flex-1 rounded-xl border border-rose-200 px-3 py-2 text-sm focus:border-rose-500 focus:outline-none"
+                class="min-w-0 flex-1 rounded-xl border border-rose-200 bg-[#FFF5F8] px-3 py-2 text-sm focus:border-rose-500 focus:outline-none"
             >
             <button
                 type="submit"

@@ -2,26 +2,26 @@
     <!-- Columna Izquierda (Resumen del Período) -->
     <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
     <!-- Resumen del Período -->
-    <div class="bg-white rounded-2xl border border-rose-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 space-y-3">
+    <div class="bg-white rounded-2xl border border-rose-200 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 space-y-3">
         <div class="flex items-center justify-between">
             <h2 class="text-sm font-semibold text-[#111827]">Resumen · <span class="text-rose-600" x-text="etiquetaPeriodo()"></span></h2>
             <span class="text-xs font-medium text-[#6B7280] tabular-nums" x-text="resumen.cantidad_arriendos + ' arriendos'"></span>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
-            <div class="bg-[#FAF7F8] border border-rose-100 rounded-xl p-3">
+            <div class="bg-[#FFF5F8] border border-rose-100 rounded-xl p-3">
                 <p class="text-[11px] font-medium text-[#6B7280]">Recibido real</p>
                 <p class="text-lg font-bold text-[#059669] tabular-nums mt-0.5" x-text="formatoCLP(resumen.dinero_recibido)"></p>
             </div>
-            <div class="bg-[#FAF7F8] border border-rose-100 rounded-xl p-3">
+            <div class="bg-[#FFF5F8] border border-rose-100 rounded-xl p-3">
                 <p class="text-[11px] font-medium text-[#6B7280]">Por cobrar</p>
                 <p class="text-lg font-bold text-[#111827] tabular-nums mt-0.5" x-text="formatoCLP(resumen.por_cobrar)"></p>
             </div>
-            <div class="bg-[#FAF7F8] border border-rose-100 rounded-xl p-3">
+            <div class="bg-[#FFF5F8] border border-rose-100 rounded-xl p-3">
                 <p class="text-[11px] font-medium text-[#6B7280]">Gastos</p>
                 <p class="text-base font-bold text-[#111827] tabular-nums mt-0.5" x-text="'-' + formatoCLP(resumen.total_gastos)"></p>
             </div>
-            <div class="bg-[#FAF7F8] border border-rose-100 rounded-xl p-3">
+            <div class="bg-[#FFF5F8] border border-rose-100 rounded-xl p-3">
                 <p class="text-[11px] font-medium text-[#6B7280]" x-text="'Tu parte (' + resumen.porcentaje_ella + '%)'"></p>
                 <p class="text-base font-bold text-[#059669] tabular-nums mt-0.5" x-text="formatoCLP(resumen.parte_mia)"></p>
             </div>
@@ -53,7 +53,7 @@
         <button
             type="button"
             @click="compartirCalendario()"
-            class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF7F8] hover:bg-rose-50 active:scale-[0.99] border border-rose-200 text-[#111827] font-semibold text-xs flex items-center justify-center gap-2 transition"
+            class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FFF5F8] hover:bg-rose-50 active:scale-[0.99] border border-rose-200 text-[#111827] font-semibold text-xs flex items-center justify-center gap-2 transition"
         >
             <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185Z" />
@@ -71,7 +71,7 @@
         </div>
 
         <template x-if="proximosArriendos.length === 0">
-            <div class="bg-white rounded-2xl border border-rose-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-8 text-center space-y-2">
+            <div class="bg-white rounded-2xl border border-rose-200 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-8 text-center space-y-2">
                 <svg class="w-8 h-8 mx-auto text-rose-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
                 </svg>
@@ -81,7 +81,7 @@
         </template>
 
         <template x-for="item in proximosArriendos" :key="item.id">
-            <article class="bg-white rounded-2xl border border-rose-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 space-y-3.5">
+            <article class="bg-white rounded-2xl border border-rose-200 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 space-y-3.5">
                 <!-- Cabecera -->
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
@@ -101,7 +101,7 @@
 
                 <!-- Etiqueta discreta del equipo -->
                 <div>
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FAF7F8] border border-rose-100 text-[11px] font-semibold text-[#111827]">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FFF5F8] border border-rose-100 text-[11px] font-semibold text-[#111827]">
                         <svg class="w-3.5 h-3.5 text-rose-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                             <path stroke-linecap="round" stroke-linejoin="round" d="m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
                         </svg>
@@ -110,7 +110,7 @@
                 </div>
 
                 <!-- Fecha y dirección -->
-                <div class="bg-[#FAF7F8] rounded-xl p-3 border border-rose-100 space-y-1.5 text-xs text-[#111827]">
+                <div class="bg-[#FFF5F8] rounded-xl p-3 border border-rose-100 space-y-1.5 text-xs text-[#111827]">
                     <div class="flex items-center gap-2 font-medium">
                         <svg class="w-4 h-4 text-[#6B7280] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
@@ -136,12 +136,12 @@
 
                 <!-- Desglose Total / Reserva / Saldo evento -->
                 <div class="grid grid-cols-3 gap-2 text-center">
-                    <div class="bg-[#FAF7F8] rounded-xl p-2.5 border border-rose-100">
+                    <div class="bg-[#FFF5F8] rounded-xl p-2.5 border border-rose-100">
                         <p class="text-[11px] font-medium text-[#6B7280]">Total</p>
                         <p class="text-xs font-bold text-[#111827] tabular-nums mt-0.5" x-text="formatoCLP(item.precio_total)"></p>
                     </div>
                     <div class="rounded-xl p-2.5 border"
-                         :class="item.abono_pagado ? 'bg-emerald-50/70 border-emerald-200' : 'bg-[#FAF7F8] border-rose-100'">
+                         :class="item.abono_pagado ? 'bg-emerald-50/70 border-emerald-200' : 'bg-[#FFF5F8] border-rose-100'">
                         <p class="text-[11px] font-medium text-[#6B7280]">Reserva</p>
                         <p class="text-xs font-bold tabular-nums mt-0.5"
                            :class="item.abono_pagado ? 'text-[#059669]' : 'text-[#111827]'"
@@ -151,7 +151,7 @@
                            x-text="item.abono_pagado ? 'Pagado · ' + etiquetaMetodo(item.metodo_pago_abono) : 'Pendiente'"></p>
                     </div>
                     <div class="rounded-xl p-2.5 border"
-                         :class="item.saldo_pagado ? 'bg-emerald-50/70 border-emerald-200' : 'bg-[#FAF7F8] border-rose-100'">
+                         :class="item.saldo_pagado ? 'bg-emerald-50/70 border-emerald-200' : 'bg-[#FFF5F8] border-rose-100'">
                         <p class="text-[11px] font-medium text-[#6B7280]">Saldo evento</p>
                         <p class="text-xs font-bold tabular-nums mt-0.5"
                            :class="item.saldo_pagado ? 'text-[#059669]' : 'text-[#111827]'"
@@ -205,7 +205,7 @@
                         </template>
 
                         <template x-if="confirmandoPagoId === item.id">
-                            <div class="bg-[#FAF7F8] border border-rose-200 rounded-xl p-3 space-y-2">
+                            <div class="bg-[#FFF5F8] border border-rose-200 rounded-xl p-3 space-y-2">
                                 <div class="flex items-center justify-between">
                                     <p class="text-[11px] font-semibold text-[#111827]">Selecciona el medio de pago recibido:</p>
                                     <button type="button" @click="confirmandoPagoId = null" class="text-[11px] font-semibold text-[#6B7280]">Cancelar</button>
@@ -246,7 +246,7 @@
                     <button
                         type="button"
                         @click="editarArriendo(item)"
-                        class="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#FAF7F8] hover:bg-rose-50 text-[#6B7280] hover:text-[#111827] font-medium text-xs flex items-center justify-center gap-1.5 transition"
+                        class="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#FFF5F8] hover:bg-rose-50 text-[#6B7280] hover:text-[#111827] font-medium text-xs flex items-center justify-center gap-1.5 transition"
                     >
                         <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                             <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
@@ -256,7 +256,7 @@
                     <button
                         type="button"
                         @click="eliminarArriendo(item)"
-                        class="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#FAF7F8] hover:bg-rose-50 text-[#6B7280] hover:text-rose-700 font-medium text-xs flex items-center justify-center gap-1.5 transition"
+                        class="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#FFF5F8] hover:bg-rose-50 text-[#6B7280] hover:text-rose-700 font-medium text-xs flex items-center justify-center gap-1.5 transition"
                     >
                         <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                             <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
