@@ -2,24 +2,40 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 
 class AsistenteController extends Controller
 {
-    public function chat(Request $request)
+    public function chat(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'mensaje' => ['required', 'string', 'max:1000'],
         ]);
+        $mensaje = trim($validated['mensaje']);
+
+        if (
+            $mensaje === ''
+            || preg_match('//u', $mensaje) !== 1
+            || preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', $mensaje) === 1
+        ) {
+            return response()->json([
+                'reply' => 'Escribe una consulta válida.',
+            ], 422);
+        }
 
         $apiKey = trim((string) (config('services.gemini.key') ?: env('GEMINI_API_KEY')));
+        $mensajeError = 'No pude procesar tu consulta en este momento, intenta de nuevo en unos segundos.';
+
         if (! $apiKey) {
-            return response()->json([
-                'reply' => 'Falta configurar GEMINI_API_KEY en el servidor.',
-            ], 500);
+            Log::error('Gemini API key is not configured.');
+
+            return response()->json(['reply' => $mensajeError], 500);
         }
 
         $instruccionSistema = "Eres el asistente virtual de 'Arriendos Inflables', un negocio de arriendo de juegos inflables en Chile administrado por Dayan. "
@@ -31,42 +47,57 @@ class AsistenteController extends Controller
 
         $url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
 
-        $response = Http::withHeaders(['x-goog-api-key' => $apiKey])
-            ->timeout(20)
-            ->post(
-                $url,
+        $payload = [
+            'systemInstruction' => [
+                'parts' => [['text' => $instruccionSistema]],
+            ],
+            'contents' => [
                 [
-                    'systemInstruction' => [
-                        'parts' => [['text' => $instruccionSistema]],
-                    ],
-                    'contents' => [
-                        [
-                            'role' => 'user',
-                            'parts' => [['text' => $validated['mensaje']]],
-                        ],
-                    ],
-                    'generationConfig' => [
-                        'temperature' => 0.5,
-                        'maxOutputTokens' => 2048,
-                        'thinkingConfig' => [
-                            'thinkingBudget' => 0,
-                        ],
-                    ],
-                ]
-            );
+                    'role' => 'user',
+                    'parts' => [['text' => $mensaje]],
+                ],
+            ],
+            'generationConfig' => [
+                'maxOutputTokens' => 2048,
+                'temperature' => 0.7,
+            ],
+        ];
+
+        try {
+            $sendRequest = fn () => Http::withHeaders(['x-goog-api-key' => $apiKey])
+                ->timeout(20)
+                ->post($url, $payload);
+
+            $response = $sendRequest();
+
+            if (in_array($response->status(), [429, 503], true)) {
+                sleep(1);
+                $response = $sendRequest();
+            }
+        } catch (ConnectionException $exception) {
+            Log::error('Gemini connection failed.', [
+                'exception' => $exception,
+            ]);
+
+            return response()->json(['reply' => $mensajeError], 502);
+        }
 
         if ($response->failed()) {
-            return response()->json([
-                'reply' => 'Error Gemini ('.$response->status().'): '
-                    .($response->json('error.message') ?? 'Sin detalle'),
-            ], 502);
+            Log::error('Gemini returned an HTTP error.', [
+                'status' => $response->status(),
+                'body' => $response->body(),
+            ]);
+
+            return response()->json(['reply' => $mensajeError], 502);
         }
 
         $texto = $response->json('candidates.0.content.parts.0.text');
         if (! is_string($texto) || trim($texto) === '') {
-            return response()->json([
-                'reply' => 'Gemini no devolvió una respuesta válida. Intenta de nuevo.',
-            ], 502);
+            Log::error('Gemini returned an invalid response.', [
+                'body' => $response->body(),
+            ]);
+
+            return response()->json(['reply' => $mensajeError], 502);
         }
 
         return response()->json(['reply' => $texto]);
