@@ -831,7 +831,7 @@ document.addEventListener('alpine:init', () => {
     <!-- Barra compacta minimizada -->
     <div
         id="ia-minimized-bar"
-        class="hidden mb-2 flex items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-white px-3.5 py-2.5 shadow-lg"
+        class="fixed bottom-20 left-3 right-3 z-50 mb-0 hidden flex items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-white px-3.5 py-2.5 shadow-lg lg:static lg:mb-2"
     >
         <div class="flex items-center gap-2">
             <span class="h-2 w-2 rounded-full bg-rose-600"></span>
@@ -859,7 +859,7 @@ document.addEventListener('alpine:init', () => {
     <section
         id="ia-box"
         aria-label="Asistente virtual"
-        class="hidden mb-3 w-[calc(100vw-2rem)] max-w-sm max-h-[calc(100dvh-7.5rem)] flex flex-col overflow-hidden rounded-2xl border border-rose-100 bg-white shadow-2xl"
+        class="fixed inset-0 z-50 m-0 hidden h-[100dvh] w-full max-w-none flex flex-col overflow-hidden rounded-none border border-rose-100 bg-white shadow-2xl lg:static lg:inset-auto lg:z-auto lg:mb-3 lg:h-auto lg:w-[calc(100vw-2rem)] lg:max-w-sm lg:max-h-[calc(100dvh-7.5rem)] lg:rounded-2xl"
     >
         <div class="flex items-center justify-between bg-rose-600 px-4 py-3 text-white shrink-0">
             <span class="text-sm font-semibold">Asistente IA · Arriendos</span>
@@ -901,7 +901,7 @@ document.addEventListener('alpine:init', () => {
             role="log"
             aria-live="polite"
             style="overscroll-behavior: contain;"
-            class="flex h-[44dvh] max-h-[360px] sm:h-72 flex-col gap-2.5 overflow-y-auto overscroll-contain bg-[#FAF7F8] p-3 text-sm"
+            class="flex h-0 min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain bg-[#FAF7F8] p-3 text-sm lg:h-72 lg:max-h-[360px] lg:flex-none"
         ></div>
 
         <!-- Opciones rápidas (chips) -->
@@ -1084,7 +1084,7 @@ document.addEventListener('alpine:init', () => {
         const wasOpen = !panel.classList.contains('hidden');
         panel.classList.toggle('hidden', state !== 'open');
         minimizedBar.classList.toggle('hidden', state !== 'minimized');
-        toggle.classList.toggle('hidden', state === 'minimized');
+        toggle.classList.toggle('hidden', state !== 'closed');
         toggle.setAttribute('aria-expanded', String(state === 'open'));
         syncBodyScrollLock(state === 'open');
         if (state === 'open') {
