@@ -207,6 +207,58 @@ document.addEventListener('alpine:init', () => {
         },
 
         init() {
+            this._fromPopstate = false;
+            window.history.replaceState({ tab: 'agenda' }, '');
+
+            this.$watch('tab', (newTab, oldTab) => {
+                if (this._fromPopstate) return;
+                if (newTab !== 'inicio' && newTab !== oldTab) {
+                    window.history.pushState({ tab: newTab }, '');
+                }
+            });
+
+            ['confirmandoPagoId', 'editandoArriendoId', 'editandoGastoId', 'editandoJuegoId'].forEach((prop) => {
+                this.$watch(prop, (val, oldVal) => {
+                    if (this._fromPopstate) return;
+                    if (val !== null && oldVal === null) {
+                        window.history.pushState({ modal: prop, tab: this.tab }, '');
+                    }
+                });
+            });
+
+            window.addEventListener('popstate', () => {
+                if (window.__iaChat && window.__iaChat.isOpen()) {
+                    window.__iaChat.close();
+                    return;
+                }
+
+                if (
+                    this.confirmandoPagoId !== null ||
+                    this.editandoArriendoId !== null ||
+                    this.editandoGastoId !== null ||
+                    this.editandoJuegoId !== null
+                ) {
+                    this._fromPopstate = true;
+                    this.confirmandoPagoId = null;
+                    if (this.editandoArriendoId !== null) this.cancelarEdicionArriendo();
+                    if (this.editandoGastoId !== null) this.cancelarEdicionGasto();
+                    if (this.editandoJuegoId !== null) this.cancelarEdicionJuego();
+                    this.$nextTick(() => {
+                        this._fromPopstate = false;
+                    });
+                    return;
+                }
+
+                if (this.tab !== 'inicio') {
+                    this._fromPopstate = true;
+                    this.tab = 'inicio';
+                    window.history.replaceState({ tab: 'agenda' }, '');
+                    this.$nextTick(() => {
+                        this._fromPopstate = false;
+                    });
+                }
+            });
+
             const clpFields = [
                 { selector: 'input[x-model\\.number="formArriendo.precio_total"]', obj: 'formArriendo', key: 'precio_total' },
                 { selector: 'input[x-model\\.number="formArriendo.monto_abono"]', obj: 'formArriendo', key: 'monto_abono' },
@@ -1027,17 +1079,26 @@ document.addEventListener('alpine:init', () => {
         }
     };
 
-    const setState = (state) => {
+    const setState = (state, pushHistory = true) => {
         // state: 'closed' | 'open' | 'minimized'
+        const wasOpen = !panel.classList.contains('hidden');
         panel.classList.toggle('hidden', state !== 'open');
         minimizedBar.classList.toggle('hidden', state !== 'minimized');
         toggle.classList.toggle('hidden', state === 'minimized');
         toggle.setAttribute('aria-expanded', String(state === 'open'));
         syncBodyScrollLock(state === 'open');
         if (state === 'open') {
+            if (pushHistory && !wasOpen) {
+                window.history.pushState({ iaChat: true }, '');
+            }
             scrollToBottom();
             setTimeout(() => input.focus(), 50);
         }
+    };
+
+    window.__iaChat = {
+        isOpen: () => !panel.classList.contains('hidden'),
+        close: () => setState('closed', false),
     };
 
     loadHistory();
